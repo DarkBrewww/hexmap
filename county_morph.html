@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>County Hexmap Morph</title>
+<!--
+  County version of the Linear and Forsch hybrid morphs in index.html: the 3,108 mainland counties
+  (or all 3,142) morph into a county hex layout, with the same per-frame overlap, self-crossing and
+  area-change scores. Reads evidence/data/county_morph_data.js (python evidence/build_county_morph_data.py)
+  and, for the Forsch hybrid, evidence/data/county_forsch_data.js (forsch/build_full_map.cjs in county
+  mode, see evidence/README.md); without that file the Forsch button is disabled.
+  Open the file directly or through any static server; d3 7.9.0 comes from cdnjs.
+  Scores for every layout and both methods: node evidence/county_morph_scores.cjs [--group mainland|all].
+  The functions between BEGIN GEOMETRY and END GEOMETRY that come from index.html are copied
+  verbatim; node evidence/county_morph_tests.cjs checks that they stay identical.
+-->
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --hairline: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --accent: #2a78d6;
+    --hex-line: rgba(11, 11, 11, 0.55);
+    --control: #ffffff;
+    --control-hover: #f0efec;
+    --overlap: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --hairline: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --accent: #3987e5;
+      --hex-line: rgba(255, 255, 255, 0.6);
+      --control: #242423;
+      --control-hover: #2c2c2a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 1440px; margin: 0 auto; padding: 24px 16px 32px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 86ch; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+    margin-bottom: 12px;
+  }
+  .control-set { display: inline-flex; align-items: center; gap: 7px; }
+  .control-label { color: var(--muted); font-size: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  button {
+    font: inherit; color: var(--ink); background: var(--control);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 14px; cursor: pointer;
+  }
+  button:hover { background: var(--control-hover); }
+  button:disabled { color: var(--muted); cursor: default; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  select { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .layout-controls { padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  #view-status { flex-basis: 100%; margin: 0; color: var(--ink-2); font-size: 12px; }
+  #view-status[data-error="true"] { color: var(--overlap); }
+  .slider { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .slider input { width: 220px; accent-color: var(--accent); }
+  .slider output { font-variant-numeric: tabular-nums; min-width: 3.2em; color: var(--ink); }
+  .check { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); cursor: pointer; }
+  .check input { accent-color: var(--accent); }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+
+  .legend { margin-left: auto; display: grid; gap: 4px; min-width: 220px; }
+  .legend-title { color: var(--ink-2); font-size: 12px; }
+  .legend-bar { height: 10px; border-radius: 3px; }
+  .legend-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  figure.map {
+    position: relative; margin: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden;
+  }
+  #map { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+  #map:active { cursor: grabbing; }
+  #overlap-canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .counties path {
+    stroke: var(--surface); stroke-width: 0.3; stroke-linejoin: round;
+    vector-effect: non-scaling-stroke; fill-opacity: 0.85;
+  }
+  .hex-outlines path {
+    fill: none; stroke: var(--hex-line); stroke-width: 0.5;
+    vector-effect: non-scaling-stroke; pointer-events: none;
+  }
+  .map-tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 8px; align-items: center; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .map-tools button { padding: 4px 10px; font-size: 12px; }
+
+  .scores { display: grid; gap: 10px; }
+  .scores h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .scores-sub { color: var(--muted); font-size: 12px; margin: -6px 0 0; }
+  .charts { display: grid; gap: 10px; }
+  .chart { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px 4px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .chart-title { font-weight: 600; font-size: 13px; }
+  .chart-value { font-variant-numeric: tabular-nums; font-size: 13px; white-space: nowrap; }
+  .chart-desc { color: var(--muted); font-size: 12px; margin: 1px 0 2px; }
+  .chart svg { display: block; width: 100%; height: 112px; cursor: crosshair; }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .chart .axis text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart .axis line { stroke: var(--axis); }
+  .chart .baseline { stroke: var(--axis); }
+  .chart .grid line { stroke: var(--hairline); }
+  .chart .cursor { stroke: var(--ink); stroke-width: 1; }
+  .chart .cursor-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .chart .hover-line { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .scores-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .scores-status { color: var(--muted); font-size: 12px; }
+  .method-note {
+    margin: -2px 0 12px; padding: 8px 10px; max-width: 116ch;
+    color: var(--ink-2); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; font-size: 12px;
+  }
+
+  footer { margin-top: 16px; color: var(--ink-2); font-size: 12px; }
+  footer p { margin: 4px 0; max-width: 120ch; }
+  .status { padding: 24px; color: var(--ink); }
+
+  @media (max-width: 1100px) {
+    .stage { grid-template-columns: 1fr; }
+    .charts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .legend { margin-left: 0; width: 100%; }
+    .slider input { width: 150px; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>County hexmap morph</h1>
+  <p class="sub">Morph the US counties (Census 2017 cartographic boundaries, 1:10m, from us-atlas) into a county hex layout with the Linear morph or the Forsch hybrid, and score every frame for overlap, sampled self-crossings and area change, as the district page does.</p>
+
+  <div class="controls layout-controls" aria-label="Counties and target hex layout">
+    <label class="control-set" for="group-select"><span class="control-label">Counties</span>
+      <select id="group-select">
+        <option value="mainland">Mainland (lower 48 and DC)</option>
+        <option value="all">All, with Alaska and Hawaii</option>
+      </select>
+    </label>
+    <label class="control-set" for="layout-select"><span class="control-label">Target layout</span>
+      <select id="layout-select"></select>
+    </label>
+    <p id="view-status" role="status"></p>
+  </div>
+
+  <div class="controls">
+    <div class="control-set">
+      <span class="control-label">Method</span>
+      <div class="seg" role="group" aria-label="Morph method">
+        <button id="btn-linear" type="button" aria-pressed="true">Linear</button>
+        <button id="btn-forsch" type="button" aria-pressed="false">Forsch hybrid</button>
+      </div>
+    </div>
+    <div class="control-set">
+      <span class="control-label">Endpoint</span>
+      <div class="seg" role="group" aria-label="View">
+        <button id="btn-map" type="button" aria-pressed="true">Map</button>
+        <button id="btn-hex" type="button" aria-pressed="false">Hexes</button>
+      </div>
+    </div>
+    <button id="play" type="button">Play</button>
+    <label class="slider">t
+      <input id="t" type="range" min="0" max="1" step="0.001" value="0" aria-label="Morph position, 0 is the map and 1 is the hex layout">
+      <output id="t-val" for="t">0.00</output>
+    </label>
+    <label class="check"><input id="overlay" type="checkbox"> Hex outlines</label>
+    <label class="check"><input id="show-overlaps" type="checkbox"> <i class="swatch" style="background: var(--overlap)"></i> Overlaps</label>
+    <div class="legend" id="legend-distance">
+      <span class="legend-title">Distance each county moves, in hex steps of this layout</span>
+      <span class="legend-bar" id="legend-bar"></span>
+      <span class="legend-ticks"><span>0</span><span id="legend-mid"></span><span id="legend-max"></span></span>
+    </div>
+  </div>
+  <p class="method-note" id="method-note">Linear: every outline point follows one straight path to its paired hex point. The largest ring of a county becomes its hex; other rings (islands, and the holes left by Virginia's independent cities) shrink to the hex centre. The three counties with no outline at 1:10m start as a point at their centre.</p>
+
+  <div class="stage">
+    <figure class="map" id="figure">
+      <svg id="map" role="img" aria-label="Map of US counties morphing into a hex grid"></svg>
+      <canvas id="overlap-canvas" hidden></canvas>
+      <div class="map-tools">
+        <span class="hint">Scroll to zoom</span>
+        <button id="reset" type="button">Reset view</button>
+      </div>
+      <p class="status" id="status" hidden></p>
+    </figure>
+
+    <aside class="scores" aria-labelledby="scores-h">
+      <h2 id="scores-h">Scores per frame · <span id="score-method">Linear</span></h2>
+      <p class="scores-sub">Sampled at 101 frames from t = 0 to 1. Hover a chart to read it, click to jump there. These samples are diagnostics, not continuous-time proofs.</p>
+      <div class="charts" id="charts"></div>
+      <div class="scores-foot">
+        <span class="scores-status" id="scores-status">Scoring frames…</span>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <p id="fit-note"></p>
+    <p>Data: U.S. Census Bureau 2017 cartographic county boundaries, 1:10m, through us-atlas 3.0.1 (evidence/data/counties-albers-10m.json). Layouts: Paul's generator at its defaults (evidence/data/county_generated_default.json) and the Meulemans pipeline (evidence/data/county_meulemans_layouts.json).</p>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="evidence/data/county_morph_data.js"></script>
+<script src="evidence/data/county_forsch_data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const DATA = window.COUNTY_MORPH_DATA;
+  const FORSCH = window.COUNTY_FORSCH_DATA || null;
+  const statusEl = document.getElementById("status");
+  if (!window.d3 || !DATA) {
+    statusEl.textContent = !window.d3
+      ? "d3 didn't load. The page gets it from cdnjs, so it needs an internet connection."
+      : "evidence/data/county_morph_data.js didn't load. Build it with python evidence/build_county_morph_data.py.";
+    statusEl.hidden = false;
+    document.getElementById("map").style.display = "none";
+    return;
+  }
+
+  // BEGIN GEOMETRY
+  // No DOM use in this block: evidence/county_morph_tests.cjs runs it in node.
+  // From index.html, copied verbatim (the test checks): the SAMPLES line, signedArea,
+  // matchRingToHex, the bufX/bufY buffers, sampleLinearPart, shoelace, EPS, orient,
+  // segmentsCross and crossesItself, then the Forsch hybrid below.
+  const SAMPLES = 60, PHASES = 240; // PHASES must be a multiple of SAMPLES
+  function signedArea(ring) {
+    let a = 0;
+    for (let i = 0, m = ring.length; i < m; i++) {
+      const p = ring[i], q = ring[(i + 1) % m];
+      a += p[0] * q[1] - q[0] * p[1];
+    }
+    return a / 2;
+  }
+
+  function matchRingToHex(ring, corners, [X, Y]) {
+    if (Math.sign(signedArea(ring)) !== Math.sign(signedArea(corners))) ring = ring.slice().reverse();
+    const m = ring.length;
+    const u = new Float64Array(m + 1);
+    for (let j = 0; j < m; j++) {
+      const a = ring[j], b = ring[(j + 1) % m];
+      u[j + 1] = u[j] + Math.hypot(b[0] - a[0], b[1] - a[1]);
+    }
+    const total = u[m];
+    for (let j = 0; j <= m; j++) u[j] /= total;
+
+    const ringAt = (f) => {
+      let lo = 0, hi = m;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (u[mid] <= f) lo = mid; else hi = mid; }
+      const a = ring[lo], b = ring[(lo + 1) % m];
+      const r = (f - u[lo]) / (u[lo + 1] - u[lo]);
+      return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+    };
+    const hexAt = (f) => {
+      f -= Math.floor(f);
+      const x = f * 6, k = Math.floor(x) % 6, r = x - Math.floor(x);
+      const a = corners[k], b = corners[(k + 1) % 6];
+      return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+    };
+
+    // Best phase: maximise the sum of dot products between centred samples.
+    const dx = new Float64Array(SAMPLES), dy = new Float64Array(SAMPLES);
+    let mx = 0, my = 0;
+    for (let i = 0; i < SAMPLES; i++) {
+      const p = ringAt(i / SAMPLES);
+      dx[i] = p[0]; dy[i] = p[1]; mx += p[0]; my += p[1];
+    }
+    mx /= SAMPLES; my /= SAMPLES;
+    for (let i = 0; i < SAMPLES; i++) { dx[i] -= mx; dy[i] -= my; }
+    const hx = new Float64Array(PHASES), hy = new Float64Array(PHASES);
+    for (let q = 0; q < PHASES; q++) { const h = hexAt(q / PHASES); hx[q] = h[0] - X; hy[q] = h[1] - Y; }
+    const stride = PHASES / SAMPLES;
+    let phase = 0, bestScore = -Infinity;
+    for (let q = 0; q < PHASES; q++) {
+      let score = 0;
+      for (let i = 0; i < SAMPLES; i++) {
+        const k = (i * stride + q) % PHASES;
+        score += dx[i] * hx[k] + dy[i] * hy[k];
+      }
+      if (score > bestScore) { bestScore = score; phase = q / PHASES; }
+    }
+
+    const params = Array.from(u.subarray(0, m));
+    for (let k = 0; k < 6; k++) { const f = k / 6 - phase; params.push(f - Math.floor(f)); }
+    params.sort((a, b) => a - b);
+    const src = [], dst = [];
+    let prev = -1;
+    for (const f of params) {
+      if (f - prev < 1e-12) continue;
+      prev = f;
+      const a = ringAt(f), b = hexAt(f + phase);
+      src.push(a[0], a[1]);
+      dst.push(b[0], b[1]);
+    }
+    return { src: Float64Array.from(src), dst: Float64Array.from(dst) };
+  }
+
+  let bufX = new Float64Array(4096), bufY = new Float64Array(4096);
+  function ensureBuffers(m) {
+    if (bufX.length < m) { bufX = new Float64Array(m * 2); bufY = new Float64Array(m * 2); }
+  }
+  function sampleLinearPart(part, tt) {
+    const m = part.src.length / 2;
+    ensureBuffers(m);
+    const { src, dst } = part;
+    for (let i = 0, k = 0; i < m; i++, k += 2) {
+      bufX[i] = src[k] + (dst[k] - src[k]) * tt;
+      bufY[i] = src[k + 1] + (dst[k + 1] - src[k + 1]) * tt;
+    }
+    return m;
+  }
+
+  function shoelace(m) {
+    let a = 0;
+    for (let i = 0, j = m - 1; i < m; j = i++) a += bufX[j] * bufY[i] - bufX[i] * bufY[j];
+    return a / 2;
+  }
+  const EPS = 1e-7;
+  function orient(ax, ay, bx, by, cx, cy) {
+    const v = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    return Math.abs(v) < EPS ? 0 : v;
+  }
+  function segmentsCross(a, b, m) {
+    if (b - a === 1 || (a === 0 && b === m - 1)) return false;
+    const a2 = a + 1 === m ? 0 : a + 1, b2 = b + 1 === m ? 0 : b + 1;
+    const o1 = orient(bufX[a], bufY[a], bufX[a2], bufY[a2], bufX[b], bufY[b]);
+    const o2 = orient(bufX[a], bufY[a], bufX[a2], bufY[a2], bufX[b2], bufY[b2]);
+    if (o1 * o2 >= 0) return false;
+    const o3 = orient(bufX[b], bufY[b], bufX[b2], bufY[b2], bufX[a], bufY[a]);
+    const o4 = orient(bufX[b], bufY[b], bufX[b2], bufY[b2], bufX[a2], bufY[a2]);
+    return o3 * o4 < 0;
+  }
+  function crossesItself(m) {
+    if (m < 4) return false;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < m; i++) {
+      if (bufX[i] < minX) minX = bufX[i]; if (bufX[i] > maxX) maxX = bufX[i];
+      if (bufY[i] < minY) minY = bufY[i]; if (bufY[i] > maxY) maxY = bufY[i];
+    }
+    const g = Math.max(1, Math.ceil(Math.sqrt(m)));
+    const cw = (maxX - minX) / g || 1, ch = (maxY - minY) / g || 1;
+    const cell = (v, min, size) => Math.min(g - 1, Math.max(0, Math.floor((v - min) / size)));
+    const cells = new Map();
+    for (let i = 0; i < m; i++) {
+      const j = i + 1 === m ? 0 : i + 1;
+      const cx0 = cell(Math.min(bufX[i], bufX[j]), minX, cw), cx1 = cell(Math.max(bufX[i], bufX[j]), minX, cw);
+      const cy0 = cell(Math.min(bufY[i], bufY[j]), minY, ch), cy1 = cell(Math.max(bufY[i], bufY[j]), minY, ch);
+      for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+        const key = cy * g + cx;
+        let list = cells.get(key);
+        if (!list) cells.set(key, (list = []));
+        for (const other of list) if (segmentsCross(other, i, m)) return true;
+        list.push(i);
+      }
+    }
+    return false;
+  }
+
+  // The Forsch hybrid, also copied verbatim from index.html (the test checks): flatArea,
+  // reverseFlat, ringSampler, pairRingsByArc, pairRingsAnchored, linearAreaCoefficients, the
+  // FORSCH_INTRO and forschReady lines, prepareForsch, sampleForschMain and sampleDistrictPart.
+  // They read activeLayout, which prepareCounties below sets before calling prepareForsch.
+  let activeLayout = null;
+  // Pair two arbitrary closed rings by normalised arc length. The Forsch hybrid's
+  // short original-outline -> schematic-outline introduction uses it only when the
+  // two outlines share no point (see pairRingsAnchored), so both modes retain
+  // exactly the same t=0 map.
+  function flatArea(flat) {
+    let a = 0;
+    const m = flat.length / 2;
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      a += flat[2 * i] * flat[2 * j + 1] - flat[2 * j] * flat[2 * i + 1];
+    }
+    return a / 2;
+  }
+  function reverseFlat(flat) {
+    const out = new Float64Array(flat.length), m = flat.length / 2;
+    for (let i = 0; i < m; i++) {
+      const j = m - 1 - i;
+      out[2 * i] = flat[2 * j]; out[2 * i + 1] = flat[2 * j + 1];
+    }
+    return out;
+  }
+  function ringSampler(input) {
+    const flat = input instanceof Float64Array ? input : Float64Array.from(input);
+    const m = flat.length / 2, u = new Float64Array(m + 1);
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      u[i + 1] = u[i] + Math.hypot(flat[2 * j] - flat[2 * i], flat[2 * j + 1] - flat[2 * i + 1]);
+    }
+    const total = u[m] || 1;
+    for (let i = 0; i <= m; i++) u[i] /= total;
+    const at = (f) => {
+      f -= Math.floor(f);
+      let lo = 0, hi = m;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (u[mid] <= f) lo = mid; else hi = mid; }
+      const j = (lo + 1) % m, span = u[lo + 1] - u[lo] || 1, r = (f - u[lo]) / span;
+      return [flat[2 * lo] + (flat[2 * j] - flat[2 * lo]) * r, flat[2 * lo + 1] + (flat[2 * j + 1] - flat[2 * lo + 1]) * r];
+    };
+    return { flat, m, u, at };
+  }
+  function pairRingsByArc(source, targetInput) {
+    let target = targetInput;
+    if (Math.sign(flatArea(source)) !== Math.sign(flatArea(target))) target = reverseFlat(target);
+    const A = ringSampler(source), B = ringSampler(target), S = 72, P = 144;
+    let phase = 0, best = Infinity;
+    for (let q = 0; q < P; q++) {
+      const shift = q / P;
+      let score = 0;
+      for (let i = 0; i < S; i++) {
+        const a = A.at(i / S), b = B.at(i / S + shift);
+        score += (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+      }
+      if (score < best) { best = score; phase = shift; }
+    }
+    const params = Array.from(A.u.subarray(0, A.m));
+    for (const v of B.u.subarray(0, B.m)) { const f = v - phase; params.push(f - Math.floor(f)); }
+    params.sort((a, b) => a - b);
+    const src = [], dst = [];
+    let previous = -1;
+    for (const f of params) {
+      if (f - previous < 1e-10) continue;
+      previous = f;
+      const a = A.at(f), b = B.at(f + phase);
+      src.push(a[0], a[1]); dst.push(b[0], b[1]);
+    }
+    return { src: Float64Array.from(src), dst: Float64Array.from(dst) };
+  }
+
+  // Pair the Census outline with the schematic outline made from it. Douglas-Peucker
+  // keeps original points, so many schematic corners sit exactly on a Census vertex.
+  // Those shared points are anchors that pair with themselves, and only the stretch
+  // between two neighbouring anchors is paired by arc length. Every point then moves
+  // within its own stretch instead of sliding along the outline, which is what made
+  // outlines fold. With no shared point it falls back to pairRingsByArc.
+  function pairRingsAnchored(source, targetInput) {
+    let target = targetInput;
+    if (Math.sign(flatArea(source)) !== Math.sign(flatArea(target))) target = reverseFlat(target);
+    const n = source.length / 2, m = target.length / 2, EPS = 0.01;
+    const cell = (v) => Math.round(v / EPS), grid = new Map();
+    for (let i = 0; i < n; i++) {
+      const key = cell(source[2 * i]) + "," + cell(source[2 * i + 1]);
+      if (!grid.has(key)) grid.set(key, []);
+      grid.get(key).push(i);
+    }
+    // Every schematic point within EPS of a Census vertex, as [censusIndex, schematicIndex].
+    const found = [];
+    for (let j = 0; j < m; j++) {
+      const x = target[2 * j], y = target[2 * j + 1], gx = cell(x), gy = cell(y);
+      let best = -1, bestDistance = EPS;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        for (const i of grid.get(gx + a + "," + (gy + b)) || []) {
+          const distance = Math.hypot(source[2 * i] - x, source[2 * i + 1] - y);
+          if (distance < bestDistance) { bestDistance = distance; best = i; }
+        }
+      }
+      if (best >= 0) found.push([best, j]);
+    }
+    if (!found.length) return pairRingsByArc(source, targetInput);
+    // Keep the most anchors whose Census indices go round in the same order as the
+    // schematic ones (a longest non-decreasing run), so no stretch runs backwards.
+    let anchors = [];
+    for (let base = 0; base < found.length && anchors.length < found.length; base++) {
+      const start = found[base][0], run = [];
+      for (let k = 0; k < found.length; k++) run.push(found[(base + k) % found.length]);
+      const tails = [0], ends = [0], parent = [-1];
+      for (let k = 1; k < run.length; k++) {
+        const key = (run[k][0] - start + n) % n;
+        if (key === 0) continue;
+        let lo = 1, hi = tails.length;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (tails[mid] <= key) lo = mid + 1; else hi = mid; }
+        tails[lo] = key; ends[lo] = k; parent[k] = ends[lo - 1];
+      }
+      if (tails.length <= anchors.length) continue;
+      anchors = [];
+      for (let k = ends[tails.length - 1]; k >= 0; k = parent[k]) anchors.push(run[k]);
+      anchors.reverse();
+    }
+    const walk = (flat, count, from, steps) => {
+      const points = [], lengths = [0];
+      for (let k = 0; k <= steps; k++) { const i = (from + k) % count; points.push([flat[2 * i], flat[2 * i + 1]]); }
+      for (let k = 1; k < points.length; k++) lengths.push(lengths[k - 1] + Math.hypot(points[k][0] - points[k - 1][0], points[k][1] - points[k - 1][1]));
+      const total = lengths[lengths.length - 1];
+      return { points, params: lengths.map((l) => (total > 0 ? l / total : 0)), total };
+    };
+    const at = (w, f) => {
+      if (!(w.total > 0)) return w.points[0];
+      let lo = 0, hi = w.points.length - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (w.params[mid] <= f) lo = mid; else hi = mid; }
+      const span = w.params[hi] - w.params[lo], r = span > 0 ? (f - w.params[lo]) / span : 0, a = w.points[lo], b = w.points[hi];
+      return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
+    };
+    const src = [], dst = [], count = anchors.length;
+    for (let a = 0; a < count; a++) {
+      const [s0, t0] = anchors[a], [s1, t1] = anchors[(a + 1) % count];
+      const A = walk(source, n, s0, count === 1 ? n : (s1 - s0 + n) % n);
+      const B = walk(target, m, t0, count === 1 ? m : (t1 - t0 + m) % m);
+      const params = A.params.slice(0, -1).concat(B.params.slice(0, -1)).sort((x, y) => x - y);
+      let previous = -1;
+      for (const f of params) {
+        if (f - previous < 1e-10) continue;
+        previous = f;
+        const p = at(A, f), q = at(B, f);
+        src.push(p[0], p[1]); dst.push(q[0], q[1]);
+      }
+    }
+    return { src: Float64Array.from(src), dst: Float64Array.from(dst) };
+  }
+
+  // Area of the linear morph's main ring at t. Every point moves in a straight
+  // line, so the shoelace sum is a quadratic in t: A(t) = c0 + c1 t + c2 t^2.
+  function linearAreaCoefficients({ src, dst }) {
+    let c0 = 0, c1 = 0, c2 = 0;
+    const m = src.length / 2;
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      const ax = src[2 * i], ay = src[2 * i + 1], bx = src[2 * j], by = src[2 * j + 1];
+      const vx = dst[2 * i] - ax, vy = dst[2 * i + 1] - ay, wx = dst[2 * j] - bx, wy = dst[2 * j + 1] - by;
+      c0 += ax * by - bx * ay;
+      c1 += ax * wy + vx * by - bx * vy - wx * ay;
+      c2 += vx * wy - wx * vy;
+    }
+    return [c0 / 2, c1 / 2, c2 / 2];
+  }
+
+  const FORSCH_INTRO = 0.12;
+  let forschReady = 0;
+  function prepareForsch(items) {
+  forschReady = 0;
+  for (const d of items) {
+    if (!d.forsch || !Array.isArray(d.forsch.states) || !d.forsch.states.length) continue;
+    const f = d.forsch, first = f.states[0], scale = 1 / (f.sourceScale || 1), center = f.sourceCenter || d.centroid;
+    const schematic = new Float64Array(first.length);
+    for (let i = 0; i < first.length; i += 2) {
+      schematic[i] = center[0] + (first[i] - center[0]) * scale;
+      schematic[i + 1] = center[1] + (first[i + 1] - center[1]) * scale;
+    }
+    d.forschIntro = pairRingsAnchored(d.parts[0].src, schematic);
+    d.linearArea = linearAreaCoefficients(d.parts[0]);
+    if (activeLayout) {
+      // The cached solver ends at a nested flat-side hex. Retarget its hybrid
+      // slide after area scaling; rotate gradually only for flat-base targets.
+      const last = f.states[f.states.length - 1];
+      const endArea = flatArea(last);
+      let bx = 0, by = 0;
+      for (let i = 0, j = last.length - 2; i < last.length; j = i, i += 2) {
+        const cross = last[j] * last[i + 1] - last[i] * last[j + 1];
+        bx += (last[j] + last[i]) * cross;
+        by += (last[j + 1] + last[i + 1]) * cross;
+      }
+      bx = bx / (6 * endArea) - center[0];
+      by = by / (6 * endArea) - center[1];
+      const endScale = Math.sqrt(Math.abs(flatArea(d.parts[0].dst) / endArea));
+      d.targetAngle = activeLayout.shape === "flat-base" ? -Math.PI / 6 : 0;
+      const ca = Math.cos(d.targetAngle), sa = Math.sin(d.targetAngle);
+      d.targetSlide = [d.center[0] - center[0] - endScale * (ca * bx - sa * by),
+        d.center[1] - center[1] - endScale * (sa * bx + ca * by)];
+    }
+    forschReady++;
+  }
+  }
+
+  // MorphApp ran on districts enlarged by sourceScale, so the outline is scaled
+  // back about sourceCenter. The scale makes the outline's area equal the linear
+  // morph's main-ring area at the same t, opening phase included, so the two
+  // phases meet without a jump at FORSCH_INTRO. (An even ramp from 1/sourceScale
+  // to 1 left districts swollen mid-morph, because MorphApp collapses them late.)
+  function sampleForschMain(d, tt) {
+    const f = d.forsch;
+    if (!f || !d.forschIntro) return sampleLinearPart(d.parts[0], tt);
+    // Cache coordinates are rounded to 0.001 px. Use exact common endpoints.
+    if (activeLayout && (tt === 0 || tt === 1)) return sampleLinearPart(d.parts[0], tt);
+    let m, u = 0;
+    if (tt <= FORSCH_INTRO) {
+      m = sampleLinearPart(d.forschIntro, tt / FORSCH_INTRO);
+    } else {
+      u = (tt - FORSCH_INTRO) / (1 - FORSCH_INTRO);
+      const times = f.keyTimes, states = f.states;
+      let k = 0;
+      while (k < times.length - 2 && u > times[k + 1]) k++;
+      const span = times[k + 1] - times[k], local = span > 0 ? Math.max(0, Math.min(1, (u - times[k]) / span)) : 0;
+      const a = states[k], b = states[k + 1];
+      m = a.length / 2;
+      ensureBuffers(m);
+      for (let i = 0, q = 0; i < m; i++, q += 2) {
+        bufX[i] = a[q] + (b[q] - a[q]) * local;
+        bufY[i] = a[q + 1] + (b[q + 1] - a[q + 1]) * local;
+      }
+    }
+    const [c0, c1, c2] = d.linearArea, target = Math.abs(c0 + (c1 + c2 * tt) * tt), current = Math.abs(shoelace(m));
+    const scale = current > 1e-12 ? Math.sqrt(target / current) : tt <= FORSCH_INTRO ? 1 : (1 - u) / (f.sourceScale || 1) + u;
+    const center = f.sourceCenter || d.centroid, slide = d.targetSlide || f.slide || [f.targetCenter[0] - f.placedCenter[0], f.targetCenter[1] - f.placedCenter[1]];
+    const angle = (d.targetAngle || 0) * u, ca = Math.cos(angle), sa = Math.sin(angle);
+    for (let i = 0; i < m; i++) {
+      const x = bufX[i] - center[0], y = bufY[i] - center[1];
+      bufX[i] = center[0] + (ca * x - sa * y) * scale + slide[0] * u;
+      bufY[i] = center[1] + (sa * x + ca * y) * scale + slide[1] * u;
+    }
+    return m;
+  }
+  function sampleDistrictPart(d, partIndex, tt, mode) {
+    return mode === "forsch" && partIndex === 0 && d.forsch ? sampleForschMain(d, tt) : sampleLinearPart(d.parts[partIndex], tt);
+  }
+
+  // County specifics. The rings are used as stored: county_regions.json is already in the
+  // district page's d3.geoAlbersUsa() screen frame, so there is no projection step.
+  // Hex corners: the formula of hexCorners in index.html, at the layout's radius and shape.
+  function countyHexCorners([X, Y], R, shape) {
+    const out = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (Math.PI / 180) * ((shape === "flat-base" ? 0 : -30) + 60 * k);
+      out.push([X + R * Math.cos(a), Y - R * Math.sin(a)]);
+    }
+    return out;
+  }
+  function groupIds(data, group) {
+    if (group === "all") return data.regions.map((r) => r.id);
+    if (!data.groups[group]) throw new Error(`Unknown county group ${group}.`);
+    return data.groups[group].slice();
+  }
+  // One item per county: the parts to morph (src at t = 0, dst at t = 1), as in buildDistricts,
+  // and the county's MorphApp keyframes from county_forsch_data.js, or null when it has none
+  // (MorphApp failed or timed out, or the county has no outline).
+  function buildCounties(data, layout, ids, forschData) {
+    const regions = new Map(data.regions.map((r) => [r.id, r]));
+    const cells = new Map(layout.cells.map((c) => [c[0], c]));
+    return ids.map((id) => {
+      const region = regions.get(id), cell = cells.get(id);
+      if (!region || !cell) throw new Error(`County ${id} has no ${region ? "cell in " + layout.id : "outline"}.`);
+      const center = [cell[3], cell[4]];
+      const corners = countyHexCorners(center, layout.radius, layout.shape);
+      const rings = region.rings;
+      const parts = [];
+      if (!rings.length) {
+        // No outline at 1:10m: start as 6 copies of the centre and open up to the hex corners.
+        const src = new Float64Array(12), dst = new Float64Array(12);
+        for (let k = 0; k < 6; k++) {
+          src[2 * k] = region.center[0]; src[2 * k + 1] = region.center[1];
+          dst[2 * k] = corners[k][0]; dst[2 * k + 1] = corners[k][1];
+        }
+        parts.push({ src, dst });
+      } else {
+        // The largest ring becomes the hex. Any other ring (an island, or a hole for an
+        // independent city) shrinks into the hex centre and vanishes at t = 1.
+        let main = 0;
+        rings.forEach((r, j) => { if (Math.abs(signedArea(r)) > Math.abs(signedArea(rings[main]))) main = j; });
+        parts.push(matchRingToHex(rings[main], corners, center));
+        // matchRingToHex turns the main ring to the hex's winding. Turn the other rings with it,
+        // so a hole keeps the opposite winding and stays a hole under the nonzero fill rule.
+        const flip = Math.sign(signedArea(rings[main])) !== Math.sign(signedArea(corners));
+        rings.forEach((r, j) => {
+          if (j === main) return;
+          const src = Float64Array.from((flip ? r.slice().reverse() : r).flat());
+          const dst = new Float64Array(src.length);
+          for (let k = 0; k < dst.length; k += 2) { dst[k] = center[0]; dst[k + 1] = center[1]; }
+          parts.push({ src, dst });
+        });
+      }
+      return {
+        id, name: region.name, state: region.state, cell, centroid: region.center, center, corners, parts,
+        forsch: forschData?.districts?.[id] || null,
+        dist: Math.hypot(center[0] - region.center[0], center[1] - region.center[1]) / layout.step,
+      };
+    });
+  }
+  // The counties of one view, ready for both methods: activeLayout is set first, so
+  // prepareForsch retargets every county's keyframes to this layout's hex (area scale, slide,
+  // and the 30 degree turn for flat-base layouts), as index.html does for an imported layout.
+  function prepareCounties(data, layout, ids, forschData) {
+    activeLayout = layout;
+    const items = buildCounties(data, layout, ids, forschData);
+    prepareForsch(items);
+    return items;
+  }
+  // END GEOMETRY
+
+  const round2 = (v) => Math.round(v * 100) / 100;
+  function pathAtCounty(county, t, mode) {
+    let d = "";
+    for (let p = 0; p < county.parts.length; p++) {
+      const m = sampleDistrictPart(county, p, t, mode);
+      for (let i = 0; i < m; i++) {
+        d += (i ? "L" : "M") + round2(bufX[i]) + "," + round2(bufY[i]);
+      }
+      d += "Z";
+    }
+    return d;
+  }
+  function traceCanvas(ctx, county, t, mode) {
+    for (let p = 0; p < county.parts.length; p++) {
+      const m = sampleDistrictPart(county, p, t, mode);
+      for (let i = 0; i < m; i++) {
+        if (i) ctx.lineTo(bufX[i], bufY[i]); else ctx.moveTo(bufX[i], bufY[i]);
+      }
+      ctx.closePath();
+    }
+  }
+
+  // Overlap raster, as in index.html. Every county adds 100 to the red channel of the pixels it
+  // covers ("lighter" blending), so a pixel under two counties reads 200. A shared border's
+  // anti-aliased edge pixels add up to about 100, not 200, so borders don't count as overlap.
+  // Covered = alpha at least half.
+  function rasterize(ctx, w, h, m, t, mode) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = "rgb(100, 0, 0)";
+    ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+    for (const d of counties) { ctx.beginPath(); traceCanvas(ctx, d, t, mode); ctx.fill(); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    return ctx.getImageData(0, 0, w, h).data;
+  }
+
+  // Scoring raster: a fixed 4 pixels per screen unit for every layout and group, with the origin
+  // on the lattice of 1/4 units, shared by both methods. In the Linear morph every point moves in a
+  // straight line between its t = 0 and t = 1 positions, so the box around the rings and the hexes
+  // holds every Linear frame. Forsch paths are not straight, so the box also takes in all 101
+  // frames of every main outline that replays keyframes (as layoutBounds in index.html does).
+  const DENSITY = 4;
+  const MAX_PIXELS = 16000000;
+  function rasterBounds(items) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("The layout produced non-finite morph geometry.");
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    };
+    for (const d of items) {
+      for (const { src, dst } of d.parts) for (let i = 0; i < src.length; i += 2) { grow(src[i], src[i + 1]); grow(dst[i], dst[i + 1]); }
+      for (const [x, y] of d.corners) grow(x, y);
+      if (!d.forsch) continue;
+      for (let frame = 0; frame < FRAMES; frame++) {
+        const m = sampleDistrictPart(d, 0, frame / (FRAMES - 1), "forsch");
+        for (let i = 0; i < m; i++) grow(bufX[i], bufY[i]);
+      }
+    }
+    const ox = Math.floor(minX * DENSITY) / DENSITY, oy = Math.floor(minY * DENSITY) / DENSITY;
+    const width = Math.ceil((maxX - ox) * DENSITY) + 1, height = Math.ceil((maxY - oy) * DENSITY) + 1;
+    if (width > 8192 || height > 8192 || width * height > MAX_PIXELS) {
+      throw new Error(`This view needs a ${width} x ${height} raster at ${DENSITY} px per unit, over the ${MAX_PIXELS / 1e6} M pixel cap.`);
+    }
+    return { extent: [minX, minY, maxX, maxY], origin: [ox, oy], width, height };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Drawing.
+  // ---------------------------------------------------------------------------
+  const layouts = DATA.layouts;
+  const GROUPS = ["mainland", "all"];
+  let counties = [];
+  let activeGroup = null, raster = null;
+  let currentMode = "linear";
+  const pad = 8;
+  const view = [0, 0, 1, 1];
+
+  const svg = d3.select("#map");
+  const layer = svg.append("g");
+  const countyLayer = layer.append("g").attr("class", "counties");
+  const hexLayer = layer.append("g").attr("class", "hex-outlines").attr("display", "none");
+  let countyPaths = countyLayer.selectAll("path");
+
+  // Colour: how far each county's centroid is from its hex centre, in hex steps of the active
+  // layout, on the single-hue ramp of index.html (reversed on the dark surface).
+  const RAMP = ["#b7d3f6", "#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281"];
+  let maxDist = 2;
+  function updateDistanceLegend() {
+    const sortedDist = counties.map((d) => d.dist).sort((a, b) => a - b);
+    maxDist = Math.max(2, 2 * Math.ceil(d3.quantileSorted(sortedDist, 0.99) / 2));
+    const clipped = sortedDist[sortedDist.length - 1] > maxDist;
+    document.getElementById("legend-mid").textContent = maxDist / 2;
+    document.getElementById("legend-max").textContent = maxDist + (clipped ? "+" : "");
+  }
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => darkQuery.matches;
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  function applyColors() {
+    const ramp = isDark() ? RAMP.slice().reverse() : RAMP;
+    const interp = d3.interpolateRgbBasis(ramp);
+    countyPaths.attr("fill", (d) => interp(Math.min(1, d.dist / maxDist)));
+    document.getElementById("legend-bar").style.background = `linear-gradient(to right, ${ramp.join(", ")})`;
+  }
+  darkQuery.addEventListener("change", () => { applyColors(); drawOverlaps(); });
+
+  // Overlap layer: pixels under two or more counties, drawn over the map.
+  const overlapCanvas = document.getElementById("overlap-canvas");
+  const octx = overlapCanvas.getContext("2d");
+  const workCanvas = document.createElement("canvas");
+  const wctx = workCanvas.getContext("2d", { willReadFrequently: true });
+  let showOverlaps = false;
+  let zoomTransform = d3.zoomIdentity;
+  let t = 0;
+
+  function drawOverlaps() {
+    if (!showOverlaps) { overlapCanvas.hidden = true; return; }
+    const W = Math.round(svg.node().clientWidth), H = Math.round(svg.node().clientHeight);
+    if (!W || !H) return;
+    if (overlapCanvas.width !== W || overlapCanvas.height !== H) {
+      overlapCanvas.width = workCanvas.width = W;
+      overlapCanvas.height = workCanvas.height = H;
+      overlapCanvas.style.width = W + "px";
+      overlapCanvas.style.height = H + "px";
+    }
+    const k0 = W / view[2], k = zoomTransform.k * k0;
+    const px = rasterize(wctx, W, H, [k, 0, 0, k, (zoomTransform.x - view[0]) * k0, (zoomTransform.y - view[1]) * k0], t, currentMode);
+    const out = octx.createImageData(W, H);
+    const o = out.data;
+    const c = d3.rgb(cssVar("--overlap"));
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] >= 128 && px[i] > 150) { o[i] = c.r; o[i + 1] = c.g; o[i + 2] = c.b; o[i + 3] = 230; }
+    }
+    octx.putImageData(out, 0, 0);
+    overlapCanvas.hidden = false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Controls.
+  // ---------------------------------------------------------------------------
+  const slider = document.getElementById("t");
+  const tVal = document.getElementById("t-val");
+  const btnMap = document.getElementById("btn-map");
+  const btnHex = document.getElementById("btn-hex");
+  const playBtn = document.getElementById("play");
+  const btnLinear = document.getElementById("btn-linear");
+  const btnForsch = document.getElementById("btn-forsch");
+  const methodNote = document.getElementById("method-note");
+  const groupSelect = document.getElementById("group-select");
+  const layoutSelect = document.getElementById("layout-select");
+  const viewStatus = document.getElementById("view-status");
+  layoutSelect.replaceChildren(...layouts.map((l) => new Option(l.id, l.id)));
+
+  let renderTimes = [];
+  function render(next) {
+    const started = performance.now();
+    t = Math.max(0, Math.min(1, next));
+    countyPaths.attr("d", (d) => pathAtCounty(d, t, currentMode));
+    slider.value = t;
+    tVal.textContent = t.toFixed(2);
+    btnMap.setAttribute("aria-pressed", String(t === 0));
+    btnHex.setAttribute("aria-pressed", String(t === 1));
+    drawOverlaps();
+    updateCursors();
+    renderTimes.push(performance.now() - started);
+  }
+
+  let timer = null;
+  function stop() {
+    if (timer) { timer.stop(); timer = null; }
+    playBtn.textContent = "Play";
+  }
+  function play() {
+    if (timer) { stop(); return; }
+    const from = t, to = t < 0.5 ? 1 : 0;
+    const duration = 2500 * Math.abs(to - from);
+    playBtn.textContent = "Stop";
+    timer = d3.timer((elapsed) => {
+      const k = Math.min(1, elapsed / duration);
+      render(from + (to - from) * k);
+      if (k === 1) stop();
+    });
+  }
+
+  const LINEAR_NOTE = methodNote.textContent;
+  function updateMethodUI() {
+    btnLinear.setAttribute("aria-pressed", String(currentMode === "linear"));
+    btnForsch.setAttribute("aria-pressed", String(currentMode === "forsch"));
+    document.getElementById("score-method").textContent = currentMode === "linear" ? "Linear" : "Forsch hybrid";
+    if (currentMode === "linear") { methodNote.textContent = LINEAR_NOTE; return; }
+    methodNote.textContent = `Forsch hybrid: ${forschReady.toLocaleString("en-US")} of ${counties.length.toLocaleString("en-US")} main outlines replay MorphApp keyframes; the rest fall back to linear. ` +
+      `MorphApp ran once per county against a flat-side hex of radius ${FORSCH.meta.input.hexRadius.toFixed(3)} at the county's centre, and every layout reuses those keyframes with its own area scale and slide (plus a gradual 30 degree turn for flat-base layouts); the solver is not rerun per layout. ` +
+      `The first ${Math.round(FORSCH_INTRO * 100)}% goes from the Census outline to its schematic source. Throughout, each outline is scaled about its source centre so its area matches the Linear morph's at the same t. ` +
+      "Islands, Virginia's city holes and the counties with no outline stay linear, so both methods share the same t = 0 and t = 1 frames.";
+  }
+  function setMode(mode) {
+    if (mode !== "linear" && mode !== "forsch") throw new Error(`Unknown method ${mode}.`);
+    if (mode === "forsch" && btnForsch.disabled) return;
+    stop(); currentMode = mode; renderTimes = []; updateMethodUI(); render(t); activateScores(mode);
+  }
+  btnLinear.addEventListener("click", () => setMode("linear"));
+  btnForsch.addEventListener("click", () => setMode("forsch"));
+  btnMap.addEventListener("click", () => { stop(); render(0); });
+  btnHex.addEventListener("click", () => { stop(); render(1); });
+  playBtn.addEventListener("click", play);
+  slider.addEventListener("input", () => { stop(); render(+slider.value); });
+  document.getElementById("overlay").addEventListener("change", (e) => {
+    hexLayer.attr("display", e.target.checked ? null : "none");
+  });
+  document.getElementById("show-overlaps").addEventListener("change", (e) => {
+    showOverlaps = e.target.checked;
+    drawOverlaps();
+  });
+
+  // Zoom and pan. The overlap layer is redrawn to match, once per frame at most.
+  let overlapQueued = false;
+  const queueOverlaps = () => {
+    if (overlapQueued || !showOverlaps) return;
+    overlapQueued = true;
+    requestAnimationFrame(() => { overlapQueued = false; drawOverlaps(); });
+  };
+  const zoom = d3.zoom()
+    .scaleExtent([1, 32])
+    .on("zoom", (e) => {
+      zoomTransform = e.transform;
+      layer.attr("transform", e.transform);
+      queueOverlaps();
+    });
+  svg.call(zoom);
+  document.getElementById("reset").addEventListener("click", () => {
+    svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity);
+  });
+  new ResizeObserver(queueOverlaps).observe(svg.node());
+
+  // ---------------------------------------------------------------------------
+  // Scores per frame, as in index.html.
+  //    Overlap: share of the covered area that sits under two or more counties.
+  //    Self-crossing: counties with a proper crossing in any component.
+  //    Area change: mean over counties of |dA/dt| divided by the county's
+  //    average size, (A(0) + A(1)) / 2.
+  // ---------------------------------------------------------------------------
+  const FRAMES = 101;
+  const METRICS = [
+    { key: "overlap", title: "Overlap", desc: "Raster estimate: covered area under two or more counties",
+      fmt: (v) => v.toFixed(1) + "%", tick: (v) => v + "%" },
+    { key: "crossing", title: "Self-crossing outlines", desc: "Counties with a sampled proper crossing in any component",
+      fmt: (v) => Math.round(v) + (Math.round(v) === 1 ? " county" : " counties"), tick: d3.format("d") },
+    { key: "area", title: "Area change", desc: "Mean normalised |dA/dt|",
+      fmt: (v) => v.toFixed(2), tick: d3.format(".1f") },
+  ];
+  let scores = null;
+  const scoresByMode = { linear: null, forsch: null };
+  let scoreGeneration = 0;
+
+  const scoreCanvas = document.createElement("canvas");
+  const sctx = scoreCanvas.getContext("2d", { willReadFrequently: true });
+  let scoreMatrix = [DENSITY, 0, 0, DENSITY, 0, 0];
+  function overlapShare(tt, mode) {
+    const px = rasterize(sctx, raster.width, raster.height, scoreMatrix, tt, mode);
+    let covered = 0, over = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] >= 128) { covered++; if (px[i] > 150) over++; }
+    }
+    return covered ? (100 * over) / covered : 0;
+  }
+
+  const scoresStatus = document.getElementById("scores-status");
+  function computeScores(mode, generation, done) {
+    const items = counties;
+    const areas = items.map(() => new Float64Array(FRAMES));
+    const rows = [];
+    let j = 0;
+    (function step() {
+      if (generation !== scoreGeneration) return;
+      const end = Math.min(FRAMES, j + 4);
+      for (; j < end; j++) {
+        const tt = j / (FRAMES - 1);
+        let crossing = 0;
+        items.forEach((d, i) => {
+          let a = 0, hasCrossing = false;
+          d.parts.forEach((part, p) => {
+            const m = sampleDistrictPart(d, p, tt, mode);
+            a += Math.abs(shoelace(m));
+            if (!hasCrossing && crossesItself(m)) hasCrossing = true;
+          });
+          if (hasCrossing) crossing++;
+          areas[i][j] = a;
+        });
+        rows.push({ t: tt, overlap: overlapShare(tt, mode), crossing, area: 0 });
+      }
+      scoresStatus.textContent = `Scoring ${mode === "linear" ? "Linear" : "Forsch hybrid"}… ${j} of ${FRAMES}`;
+      if (j < FRAMES) { setTimeout(step, 0); return; }
+      const h = 1 / (FRAMES - 1);
+      for (let k = 0; k < FRAMES; k++) {
+        const k0 = Math.max(0, k - 1), k1 = Math.min(FRAMES - 1, k + 1);
+        let sum = 0;
+        items.forEach((d, i) => {
+          const size = (areas[i][0] + areas[i][FRAMES - 1]) / 2;
+          sum += Math.abs(areas[i][k1] - areas[i][k0]) / ((k1 - k0) * h) / size;
+        });
+        rows[k].area = sum / items.length;
+      }
+      done(rows);
+    })();
+  }
+
+  // Charts: one per score, sharing the t axis, with a cursor at the current t.
+  const chartsEl = document.getElementById("charts");
+  const charts = METRICS.map((m) => {
+    const el = document.createElement("div");
+    el.className = "chart";
+    el.innerHTML =
+      `<div class="chart-head"><span class="chart-title">${m.title}</span><span class="chart-value"></span></div>` +
+      `<div class="chart-desc">${m.desc}</div><svg role="img" aria-label="${m.title} at each frame of the morph"></svg>`;
+    chartsEl.appendChild(el);
+    return { m, el, svg: el.querySelector("svg"), value: el.querySelector(".chart-value") };
+  });
+  const valueAt = (key, tt) => {
+    const f = tt * (FRAMES - 1), i = Math.min(FRAMES - 2, Math.floor(f)), r = f - i;
+    if (key === "crossing") return scores[Math.min(FRAMES - 1, Math.round(f))][key];
+    return scores[i][key] * (1 - r) + scores[i + 1][key] * r;
+  };
+  let hoverT = null;
+  function updateCursors() {
+    if (!scores) return;
+    for (const c of charts) {
+      if (!c.x) continue;
+      const tt = hoverT === null ? t : hoverT;
+      const v = valueAt(c.m.key, tt);
+      c.cursor.attr("x1", c.x(t)).attr("x2", c.x(t));
+      c.dot.attr("cx", c.x(t)).attr("cy", c.y(valueAt(c.m.key, t)));
+      c.hover.attr("display", hoverT === null ? "none" : null).attr("x1", c.x(tt)).attr("x2", c.x(tt));
+      c.value.textContent = (hoverT === null ? "" : `t ${tt.toFixed(2)}: `) + c.m.fmt(v);
+    }
+  }
+  function drawCharts() {
+    if (!scores) return;
+    for (const c of charts) {
+      const width = Math.max(200, Math.round(c.svg.clientWidth)), height = 112;
+      const margin = { top: 8, right: 10, bottom: 20, left: 38 };
+      const x = d3.scaleLinear([0, 1], [margin.left, width - margin.right]);
+      let sharedMax = 0;
+      for (const data of Object.values(scoresByMode)) if (data) sharedMax = Math.max(sharedMax, d3.max(data, (r) => r[c.m.key]) || 0);
+      const y = d3.scaleLinear([0, sharedMax || 1], [height - margin.bottom, margin.top]).nice(3);
+      const g = d3.select(c.svg).attr("viewBox", [0, 0, width, height]);
+      g.selectAll("*").remove();
+      g.append("g").attr("class", "grid").selectAll("line").data(y.ticks(3).filter((v) => v > 0)).join("line")
+        .attr("x1", margin.left).attr("x2", width - margin.right).attr("y1", y).attr("y2", y);
+      g.append("line").attr("class", "baseline")
+        .attr("x1", margin.left).attr("x2", width - margin.right).attr("y1", y(0)).attr("y2", y(0));
+      g.append("g").attr("class", "axis").attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(d3.axisBottom(x).tickValues([0, 0.25, 0.5, 0.75, 1]).tickSize(3).tickFormat(d3.format("~g")))
+        .call((a) => a.select(".domain").remove());
+      g.append("g").attr("class", "axis").attr("transform", `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).ticks(3).tickSize(0).tickPadding(6).tickFormat(c.m.tick))
+        .call((a) => a.select(".domain").remove());
+      const line = d3.line().x((r) => x(r.t)).y((r) => y(r[c.m.key]));
+      if (c.m.key === "crossing") line.curve(d3.curveStepAfter);
+      g.append("path").attr("class", "line").attr("d", line(scores));
+      c.hover = g.append("line").attr("class", "hover-line").attr("y1", margin.top).attr("y2", height - margin.bottom);
+      c.cursor = g.append("line").attr("class", "cursor").attr("y1", margin.top).attr("y2", height - margin.bottom);
+      c.dot = g.append("circle").attr("class", "cursor-dot").attr("r", 4);
+      c.x = x; c.y = y;
+      const tAt = (e) => Math.max(0, Math.min(1, x.invert(d3.pointer(e, c.svg)[0])));
+      g.append("rect").attr("x", margin.left - 6).attr("y", 0)
+        .attr("width", width - margin.left - margin.right + 12).attr("height", height)
+        .attr("fill", "transparent")
+        .on("pointermove", (e) => { hoverT = tAt(e); updateCursors(); })
+        .on("pointerleave", () => { hoverT = null; updateCursors(); })
+        .on("click", (e) => { stop(); hoverT = null; render(tAt(e)); });
+    }
+    updateCursors();
+  }
+  function activateScores(mode) {
+    const generation = ++scoreGeneration;
+    scores = scoresByMode[mode];
+    hoverT = null;
+    if (scores) { scoresStatus.textContent = ""; drawCharts(); return; }
+    for (const c of charts) { d3.select(c.svg).selectAll("*").remove(); c.value.textContent = "—"; c.x = null; }
+    scoresStatus.textContent = "Scoring frames…";
+    computeScores(mode, generation, (rows) => {
+      if (generation !== scoreGeneration) return;
+      scoresByMode[mode] = rows;
+      if (currentMode !== mode) return;
+      scores = rows;
+      scoresStatus.textContent = "";
+      drawCharts();
+    });
+  }
+  let chartsQueued = false;
+  new ResizeObserver(() => {
+    if (chartsQueued) return;
+    chartsQueued = true;
+    requestAnimationFrame(() => { chartsQueued = false; drawCharts(); });
+  }).observe(chartsEl);
+
+  // ---------------------------------------------------------------------------
+  // Choosing the counties and the layout.
+  // ---------------------------------------------------------------------------
+  function viewMessage(message, error = false) {
+    viewStatus.textContent = message;
+    viewStatus.dataset.error = String(error);
+  }
+  function updateNotes() {
+    const rms = Math.sqrt(d3.mean(counties, (d) => d.dist * d.dist));
+    document.getElementById("fit-note").textContent =
+      `Layout ${activeLayout.id}: ${activeLayout.shape}, step ${activeLayout.step.toFixed(3)}, radius ${activeLayout.radius.toFixed(3)} screen units ` +
+      `(touching hexes, step / √3). Cell positions are used as exported, without a new alignment fit. ` +
+      `Centroid-to-hex distance: ${rms.toFixed(2)} hex steps (RMS). Scoring raster ${raster.width} × ${raster.height} pixels at ${DENSITY} per screen unit.`;
+  }
+  function setView(group, layoutId) {
+    const layout = layouts.find((l) => l.id === layoutId);
+    if (!layout) throw new Error(`Unknown layout ${layoutId}.`);
+    if (!GROUPS.includes(group)) throw new Error(`Unknown county group ${group}.`);
+    stop();
+    const previousLayout = activeLayout, previousReady = forschReady;
+    let items, bounds;
+    try {
+      items = prepareCounties(DATA, layout, groupIds(DATA, group), FORSCH);
+      bounds = rasterBounds(items);
+    } catch (error) {
+      activeLayout = previousLayout; forschReady = previousReady;
+      throw error;
+    }
+    counties = items; activeGroup = group; raster = bounds;
+    scoreGeneration++;
+    scores = null; scoresByMode.linear = null; scoresByMode.forsch = null; renderTimes = [];
+    const [x0, y0, x1, y1] = bounds.extent;
+    view.splice(0, 4, x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad);
+    svg.attr("viewBox", view);
+    zoom.translateExtent([[view[0], view[1]], [view[0] + view[2], view[1] + view[3]]]);
+    svg.interrupt().call(zoom.transform, d3.zoomIdentity);
+    scoreCanvas.width = bounds.width; scoreCanvas.height = bounds.height;
+    scoreMatrix = [DENSITY, 0, 0, DENSITY, -bounds.origin[0] * DENSITY, -bounds.origin[1] * DENSITY];
+    countyPaths = countyLayer.selectAll("path").data(counties, (d) => d.id).join("path");
+    hexLayer.selectAll("path").data(counties, (d) => d.id).join("path")
+      .attr("d", (d) => "M" + d.corners.map(([x, y]) => round2(x) + "," + round2(y)).join("L") + "Z");
+    groupSelect.value = group; layoutSelect.value = layout.id;
+    updateDistanceLegend(); applyColors(); updateNotes(); updateMethodUI();
+    viewMessage(`${counties.length.toLocaleString("en-US")} counties into ${layout.id}.`);
+    render(0); activateScores(currentMode);
+  }
+  function onSelect() {
+    const previous = [activeGroup, activeLayout.id];
+    try { setView(groupSelect.value, layoutSelect.value); }
+    catch (error) {
+      groupSelect.value = previous[0]; layoutSelect.value = previous[1];
+      viewMessage(`Cannot show this view: ${error.message} The current view is unchanged.`, true);
+    }
+  }
+  groupSelect.addEventListener("change", onSelect);
+  layoutSelect.addEventListener("change", onSelect);
+
+  if (!FORSCH) {
+    btnForsch.disabled = true;
+    btnForsch.title = "evidence/data/county_forsch_data.js is missing or has no county with keyframes";
+  }
+  setView("mainland", layouts[0].id);
+  if (!forschReady && !btnForsch.disabled) {
+    btnForsch.disabled = true;
+    btnForsch.title = "evidence/data/county_forsch_data.js is missing or has no county with keyframes";
+  }
+
+  // Handles for the scoring script and the browser console.
+  window.countyMorph = {
+    layouts: layouts.map((l) => l.id),
+    groups: GROUPS.slice(),
+    setView, render, setMode,
+    get mode() { return currentMode; },
+    get forschReady() { return forschReady; },
+    scoresByMode,
+    renderMs() { return renderTimes.length ? d3.mean(renderTimes) : null; },
+    get counties() { return counties; },
+    get view() { return { group: activeGroup, layout: activeLayout.id, raster: { density: DENSITY, origin: raster.origin.slice(), width: raster.width, height: raster.height } }; },
+  };
+})();
+</script>
+</body>
+</html>

@@ -538,7 +538,7 @@ def scorecard_svg(rows, cols, front, path, base=None):
     o.append('<text x="16" y="%d" font-size="11" fill="#52514e">Geometric scores are not reader performance: Schiewe 2021 found they '
              'did not match users’ judgements. Made by evidence/evaluate_layouts.py.</text>' % (note_y + 18))
     o.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(o) + "\n")
 
 
@@ -589,6 +589,7 @@ def checks(args, ctx, results):
 
 # ---------------------------------------------------------------- main
 def main():
+    sys.stdout.reconfigure(newline="\n")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("layouts", nargs="*", default=[os.path.join(HERE, "friday_layouts.json")])
     ap.add_argument("--regions", default=os.path.join(ROOT, "hex-layouts", "data.json"))
@@ -723,6 +724,10 @@ def main():
     for r in rows:
         M.append("| %s%s | " % ("★ " if r["layout"] in front else "", r["layout"])
                  + " | ".join(f % r[c] for c, _, _, f in head) + " |")
+    # The Forsch caption names the units: districts for the default regions file, regions when
+    # --regions gives another one (counties).
+    district_regions = os.path.abspath(args.regions) == os.path.abspath(os.path.join(ROOT, "hex-layouts", "data.json"))
+    units = "districts" if district_regions else "regions"
     caption = {
         "loc_mean": "**Location**: average distance from a district's hex to where the district is on the map, after "
                     "the best overall scale and shift, in hex steps.",
@@ -744,9 +749,12 @@ def main():
         "states_split": "**States split**: states whose hexes don't form one connected piece.",
         "state_borders_kept": "**Borders kept**: pairs of states that share a border on the map and still touch in "
                               "the hex layout (of %d)." % len(ctx.state_borders),
-        "linear_overlap_peak": "**Overlap, Linear** and **Overlap, Forsch**: the largest share of the drawn area where "
-                               "districts overlap at any frame of the morph from the map to the hex layout, with the "
-                               "linear morph and with the Forsch hybrid, in percent.",
+        "linear_overlap_peak": ("**Overlap, Linear** and **Overlap, Forsch**: the largest share of the drawn area where "
+                                "%s overlap at any frame of the morph from the map to the hex layout, with the "
+                                "linear morph and with the Forsch hybrid, in percent." % units
+                                if any(c == "forsch_overlap_peak" for c, _, _, _ in head) else
+                                "**Overlap, Linear**: the largest share of the drawn area where regions overlap at any "
+                                "frame of the linear morph from the map to the hex layout, in percent."),
     }
     M += ["", "*Table 1. One row per layout, one column per metric; the row \"better is\" says which direction "
           "is better. " + " ".join(caption[c] for c, _, _, _ in head if c in caption)
@@ -838,7 +846,7 @@ def main():
     if args.group:
         M += ["- Scored on the `%s` group of the regions file only (%d regions); neighbour pairs to regions outside it "
               "don't count." % (args.group, ctx.n)]
-    with open(os.path.join(args.out, "layout_metrics_summary.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(args.out, "layout_metrics_summary.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(M) + "\n")
 
 

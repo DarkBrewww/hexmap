@@ -321,7 +321,7 @@ def main():
         "isolatedRegions": [c[0] for c in components if len(c) == 1],
         "builtBy": "evidence/build_county_regions.py"}}
     text = json.dumps(data, separators=(",", ":")) + "\n"
-    with open(args.out, "w", encoding="utf-8") as fh:
+    with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
 
     print("counties %d (Alaska %d, Hawaii %d)" % (len(regions), groups[1]["metadata"]["count"], groups[2]["metadata"]["count"]))

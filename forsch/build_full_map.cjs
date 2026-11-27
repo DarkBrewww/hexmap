@@ -10,6 +10,17 @@
 // A limited run writes under forsch/fullmap_work unless --output is supplied;
 // only a full run replaces ../forsch_map_data.js.
 //
+// County mode (reads evidence/data/county_regions.json, writes only --output,
+// a window.COUNTY_FORSCH_DATA payload with no timestamps, plus a timing file
+// <work>/timing-<output basename>.json that is not deterministic):
+//   node forsch/build_full_map.cjs --regions=evidence/data/county_regions.json
+//     --hex-radius=4.957310029982905 [--ids-file=forsch/county_trial_ids.txt]
+//     --jobs=8 --retry --java=<JDK 11+ java> --work=<dir> --output=<file.js>
+//     [--timeout-ms=120000]
+// Each county's target is a flat-side hex of --hex-radius around its centre.
+// County mode refuses to run without --output, so it can never reach
+// ../forsch_map_data.js.
+//
 // The Census outlines are not schematic and many districts are smaller than a
 // display hex. We therefore:
 //   1. schematize the main ring in the same squashed octilinear space as the
@@ -37,8 +48,6 @@ const { promisify } = require("util");
 const execFileAsync = promisify(execFile);
 const HERE = __dirname;
 const ROOT = path.resolve(HERE, "..");
-const WORK = path.join(HERE, "fullmap_work");
-const RESULTS = path.join(WORK, "results");
 const CLASS = "de.geoinfobonn.traveltimemaps.schematicmorph.MorphApp";
 const K = Math.tan(Math.PI / 6);
 const DIRS = Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]);
@@ -56,11 +65,34 @@ const args = Object.fromEntries(process.argv.slice(2).map((s) => {
 const LIMIT = Math.max(0, +(args.limit || 0));
 const JOBS = Math.max(1, +(args.jobs || 2));
 const RETRY = !!args.retry;
+const WORK = args.work && args.work !== true ? path.resolve(String(args.work)) : path.join(HERE, "fullmap_work");
+const RESULTS = path.join(WORK, "results");
 const OUTPUT = args.output
   ? path.resolve(String(args.output))
   : LIMIT
     ? path.join(WORK, `forsch_map_data.limit-${LIMIT}.js`)
     : path.join(ROOT, "forsch_map_data.js");
+const TIMEOUT_MS = args["timeout-ms"] !== undefined ? +args["timeout-ms"] : 120000;
+
+// County mode: --regions turns it on. It needs --hex-radius and --output.
+const COUNTY = args.regions !== undefined;
+const COUNTY_USAGE = "Usage: node forsch/build_full_map.cjs --regions=<county_regions.json> --hex-radius=<r> --output=<file.js> " +
+  "[--ids-file=<path>] [--limit=N] [--jobs=N] [--retry] [--java=<java>] [--work=<dir>] [--timeout-ms=N]";
+function usageExit(message) {
+  console.error(message);
+  console.error(COUNTY_USAGE);
+  process.exit(2);
+}
+if (!(TIMEOUT_MS > 0) || !Number.isFinite(TIMEOUT_MS)) usageExit("--timeout-ms must be a positive number");
+if (!COUNTY && (args["hex-radius"] !== undefined || args["ids-file"] !== undefined)) usageExit("--hex-radius and --ids-file need --regions");
+const REGIONS = COUNTY ? path.resolve(String(args.regions)) : null;
+const HEX_RADIUS = COUNTY ? +args["hex-radius"] : null;
+if (COUNTY) {
+  if (args.regions === true || args.regions === "") usageExit("--regions needs a path");
+  if (!(HEX_RADIUS > 0) || !Number.isFinite(HEX_RADIUS)) usageExit("County mode needs --hex-radius=<positive number>");
+  if (!args.output || args.output === true) usageExit("County mode needs --output (it never writes forsch_map_data.js)");
+  if (path.resolve(String(args.output)) === path.join(ROOT, "forsch_map_data.js")) usageExit("County mode must not write forsch_map_data.js");
+}
 
 function updateTreeHash(hash, directory) {
   if (!fs.existsSync(directory)) { hash.update(`missing:${directory}\n`); return; }
@@ -91,6 +123,10 @@ function buildFingerprint() {
 const BUILD_FINGERPRINT = buildFingerprint();
 const districtCacheKey = (district) => crypto.createHash("sha256")
   .update(BUILD_FINGERPRINT).update("\0").update(JSON.stringify(district)).digest("hex");
+// County results also depend on the Java timeout (a timed-out county must not
+// be served from the cache after the timeout changes).
+const countyCacheKey = (county) => crypto.createHash("sha256")
+  .update(BUILD_FINGERPRINT).update("\0county\0").update(`timeout-ms:${TIMEOUT_MS}\0`).update(JSON.stringify(county)).digest("hex");
 
 function readCache(file, key, field) {
   if (!fs.existsSync(file)) return null;
@@ -126,6 +162,38 @@ function readDistricts() {
   const match = html.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/);
   if (!match) throw new Error("district_morph.html has no embedded #data JSON");
   return JSON.parse(match[1]);
+}
+
+// County input in the district shape {f, n, c, k, r}, sorted by id. k is a
+// flat-side hex of HEX_RADIUS around the county centre (the corner formula of
+// countyHexCorners in county_morph.html and hexCorners in index.html).
+function countyHexCorners([X, Y], R) {
+  const out = [];
+  for (let k = 0; k < 6; k++) {
+    const a = (Math.PI / 180) * (-30 + 60 * k);
+    out.push([X + R * Math.cos(a), Y - R * Math.sin(a)]);
+  }
+  return out;
+}
+function readCounties() {
+  const data = JSON.parse(fs.readFileSync(REGIONS, "utf8"));
+  if (!data || !Array.isArray(data.regions)) throw new Error(`${REGIONS} has no regions array`);
+  return data.regions.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .map((region) => ({ f: region.id, n: region.name, c: region.center, k: countyHexCorners(region.center, HEX_RADIUS), r: region.rings }));
+}
+// One "id tag" per line; "#" starts a comment. Returns [{id, tag}] in file order.
+function readIdsFile(file) {
+  const entries = [], seen = new Set();
+  fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((line, index) => {
+    const text = line.replace(/#.*$/, "").trim();
+    if (!text) return;
+    const [id, tag = "", ...rest] = text.split(/\s+/);
+    if (rest.length) throw new Error(`${file}:${index + 1}: expected "id tag", got "${line}"`);
+    if (seen.has(id)) throw new Error(`${file}:${index + 1}: duplicate id ${id}`);
+    seen.add(id);
+    entries.push({ id, tag });
+  });
+  return entries;
 }
 
 function area(r) {
@@ -479,7 +547,14 @@ function parseOutput(prepared, outputDirectory) {
 async function runOne(district) {
   const resultFile = path.join(RESULTS, district.f + ".json");
   const failureFile = path.join(RESULTS, district.f + ".failure.json");
-  const cacheKey = districtCacheKey(district);
+  const cacheKey = COUNTY ? countyCacheKey(district) : districtCacheKey(district);
+  if (COUNTY && !district.r.length) {
+    // No outline at 1:10m: nothing to schematize, so no Java run.
+    const failure = { name: district.n, type: "no rings", attempts: 0, javaRuns: 0, timedOutRuns: 0, errors: [{ message: "no rings" }] };
+    fs.writeFileSync(failureFile, JSON.stringify({ cacheKey, failure }, null, 2));
+    if (fs.existsSync(resultFile)) fs.unlinkSync(resultFile);
+    return { id: district.f, failure, cached: false, attempts: 0, javaRuns: 0, timedOutRuns: 0 };
+  }
   if (!RETRY) {
     const result = readCache(resultFile, cacheKey, "result");
     if (result) return { id: district.f, result, cached: true };
@@ -487,29 +562,35 @@ async function runOne(district) {
     if (failure) return { id: district.f, failure, cached: true };
   }
   const errors = [];
+  let attempts = 0, javaRuns = 0, timedOutRuns = 0;
   for (let attempt = 0; attempt < ATTEMPTS.length; attempt++) {
     const { tolerance, hull } = ATTEMPTS[attempt];
+    attempts = attempt + 1;
     try {
       const prepared = prepare(district, tolerance, hull);
       const base = path.join(WORK, "runs", district.f, `attempt-${attempt}`), input = path.join(base, "input"), output = path.join(base, "out");
       fs.mkdirSync(input, { recursive: true }); fs.mkdirSync(output, { recursive: true });
       const sourceFile = path.join(input, "source.wkt"), targetFile = path.join(input, "target.wkt");
       fs.writeFileSync(sourceFile, wkt(prepared.source)); fs.writeFileSync(targetFile, wkt(prepared.target));
+      javaRuns++;
       await execFileAsync(JAVA, ["-cp", CLASSPATH, CLASS, "-s", sourceFile, "-t", targetFile, "-o", output, "-S", "OCTILINEAR", "-T", "GEODESIC"], {
-        cwd: ROOT, timeout: 120000, maxBuffer: 8 * 1024 * 1024,
-      });
+        cwd: ROOT, timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024,
+      }).catch((error) => { if (error && error.killed) timedOutRuns++; throw error; });
       const result = parseOutput(prepared, output);
       fs.writeFileSync(resultFile, JSON.stringify({ cacheKey, result }));
       if (fs.existsSync(failureFile)) fs.unlinkSync(failureFile);
-      return { id: district.f, result, cached: false };
+      return { id: district.f, result, cached: false, attempts, javaRuns, timedOutRuns };
     } catch (error) {
       const detail = [error && error.message, error && error.stderr, error && error.stdout].filter(Boolean).join("\n");
       errors.push({ tolerance, hull, message: String(detail || error).slice(-2000) });
     }
   }
-  const failure = { name: district.n, errors };
+  const failure = COUNTY
+    ? { name: district.n, type: javaRuns && timedOutRuns === javaRuns ? "timeout" : classifyFailure({ errors }), attempts, javaRuns, timedOutRuns, errors }
+    : { name: district.n, errors };
   fs.writeFileSync(failureFile, JSON.stringify({ cacheKey, failure }, null, 2));
-  return { id: district.f, failure, cached: false };
+  if (COUNTY && fs.existsSync(resultFile)) fs.unlinkSync(resultFile);
+  return { id: district.f, failure, cached: false, attempts, javaRuns, timedOutRuns };
 }
 
 function classifyFailure(failure) {
@@ -539,7 +620,87 @@ async function pool(items, jobs, worker) {
   return output;
 }
 
+async function countyMain() {
+  fs.mkdirSync(RESULTS, { recursive: true });
+  const all = readCounties(), byId = new Map(all.map((county) => [county.f, county]));
+  const tags = new Map();
+  let selected;
+  if (args["ids-file"] !== undefined) {
+    const entries = readIdsFile(path.resolve(String(args["ids-file"])));
+    const unknown = entries.filter((entry) => !byId.has(entry.id)).map((entry) => entry.id);
+    if (unknown.length) throw new Error(`Unknown county ids in --ids-file: ${unknown.join(" ")}`);
+    for (const entry of entries) tags.set(entry.id, entry.tag);
+    selected = entries.map((entry) => byId.get(entry.id));
+    if (LIMIT) selected = selected.slice(0, LIMIT);
+  } else {
+    selected = LIMIT ? all.slice(0, LIMIT) : all;
+  }
+  if (!fs.existsSync(path.join(HERE, "build", "classes"))) throw new Error("Compile Forsch first: forsch/build/classes is missing");
+  console.log(`Java: ${JAVA}`);
+  console.log(`Counties: ${selected.length}/${all.length}; jobs: ${JOBS}; retry: ${RETRY}; hex radius: ${HEX_RADIUS}; timeout: ${TIMEOUT_MS} ms`);
+  const timing = new Map();
+  const started = Date.now();
+  const outcomes = await pool(selected, JOBS, async (county) => {
+    const t0 = process.hrtime.bigint();
+    const outcome = await runOne(county);
+    timing.set(county.f, Number(process.hrtime.bigint() - t0) / 1e6);
+    return outcome;
+  });
+  const wallMs = Date.now() - started;
+
+  // Payload: sorted by id, no timestamps, failures without Java messages.
+  const sorted = outcomes.slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const districts = {}, failures = {}, failuresByType = {};
+  for (const outcome of sorted) {
+    if (outcome.result) districts[outcome.id] = outcome.result;
+    else {
+      const { name, type, attempts } = outcome.failure;
+      failures[outcome.id] = { name, type, attempts };
+      failuresByType[type] = (failuresByType[type] || 0) + 1;
+    }
+  }
+  const sortedTypes = Object.fromEntries(Object.keys(failuresByType).sort().map((type) => [type, failuresByType[type]]));
+  const payload = {
+    meta: {
+      method: "Forsch-derived county hybrid",
+      input: {
+        regions: path.relative(ROOT, REGIONS).replace(/\\/g, "/"),
+        sha256: crypto.createHash("sha256").update(fs.readFileSync(REGIONS)).digest("hex"),
+        hexRadius: HEX_RADIUS,
+      },
+      timeoutMs: TIMEOUT_MS,
+      authorCode: "traveltimemaps publication tag via MorphApp",
+      buildFingerprint: BUILD_FINGERPRINT,
+      description: "Main rings use MorphApp keyframes against a flat-side hex of hexRadius at the county centre. Raw-to-schematic intro, source-scale correction, grid slide and non-main rings are local hybrid layers.",
+    },
+    coverage: { total: all.length, attempted: selected.length, succeeded: Object.keys(districts).length, failed: Object.keys(failures).length, failuresByType: sortedTypes, failures },
+    districts,
+  };
+  const javascript = "window.COUNTY_FORSCH_DATA=" + JSON.stringify(payload) + ";\n";
+  fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
+  fs.writeFileSync(OUTPUT, javascript);
+
+  // Timing (not deterministic): one row per county in selection order.
+  const timingFile = path.join(WORK, `timing-${path.basename(OUTPUT)}.json`);
+  const rows = outcomes.map((outcome) => ({
+    id: outcome.id,
+    tag: tags.get(outcome.id) || "",
+    ok: !!outcome.result,
+    type: outcome.result ? null : outcome.failure.type,
+    cached: outcome.cached,
+    attempts: outcome.cached ? null : outcome.attempts,
+    javaRuns: outcome.cached ? 0 : outcome.javaRuns,
+    timedOutRuns: outcome.cached ? 0 : outcome.timedOutRuns,
+    ms: +timing.get(outcome.id).toFixed(1),
+  }));
+  fs.writeFileSync(timingFile, JSON.stringify({ output: OUTPUT, jobs: JOBS, retry: RETRY, timeoutMs: TIMEOUT_MS, wallMs, counties: rows }, null, 1) + "\n");
+  console.log(`Wrote ${OUTPUT}: ${(Buffer.byteLength(javascript) / 1024 / 1024).toFixed(2)} MiB; ${payload.coverage.succeeded} succeeded, ${payload.coverage.failed} failed`);
+  if (payload.coverage.failed) console.log("Failures by type:", JSON.stringify(sortedTypes));
+  console.log(`Timing: ${timingFile} (wall ${(wallMs / 1000).toFixed(1)} s)`);
+}
+
 async function main() {
+  if (COUNTY) return countyMain();
   fs.mkdirSync(RESULTS, { recursive: true });
   const all = readDistricts(), selected = LIMIT ? all.slice(0, LIMIT) : all;
   if (!fs.existsSync(path.join(HERE, "build", "classes"))) throw new Error("Compile Forsch first: forsch/build/classes is missing");
