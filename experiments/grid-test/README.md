@@ -17,8 +17,6 @@ The generator draws hexagons at full size. The NYU grid draws them at 0.958 of f
 
 Direction error is `dir_mean` of `evidence/evaluate_layouts.py`, 30.3 degrees for `gen-default` and 30.2 for `nyu-n0-t1`.
 
-Two more variants, which turned the whole grid by 30 and by 60 degrees, were scored with these and are not part of this folder.
-
 ## Part B: the generator's grid settings
 
 Noise 0, so nothing is random, with every combination of Shape (flat-side, flat-base), Shift (none, x, y, xy), Smooth (10, 20, 40) and Transform (0, 0.5, 1). Each is a grid and the assignment the generator finds on it. 64 of the 72 combinations give a layout; Smooth 40 with Transform 1 is rejected for a self-crossing boundary in all eight cases.
