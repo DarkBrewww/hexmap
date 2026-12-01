@@ -1,0 +1,43 @@
+Reference values of the map: Original movement 13.141 reference steps, Adjacency 1, Orientation 1.5708 rad, States split 44; Roughness r is scored as r / (1 + r)
+
+1. 126 candidates on the NYU grid, 20000 weight sets over 5 terms
+
+   rescaled over the pool
+   13 different winners; most frequent: fixed-n0p05-t0 27.7%, fixed-n0-t0p8 22.9%, fixed-n0p05-t1-s4 22.5%, fixed-n0p05-t1-s2 11.0%
+   Linear overlap peak of the pick: median 9.19%, highest 9.64%; highest Noise of a winner 0.1
+   equal weights pick fixed-n0-t0p8 (Linear overlap peak 8.93%)
+   pool | layouts | different winners | same winner as in all | changed although the earlier winner is still there and the winner is not new
+   Noise 0 and 0.05           |  36 | 11 |  42.0% |  55.9%
+   Noise up to 0.1            |  66 | 13 |  51.4% |  48.6%
+   Noise up to 0.2            |  96 | 13 |  76.4% |  23.5%
+   All 126 layouts            | 126 | 13 | 100.0% |   0.0%
+   All 126 and the NYU map    | 127 | 14 |  54.1% |  44.7% | NYU map wins 1.3%
+
+   fixed scale
+   9 different winners; most frequent: fixed-n0p05-t1-s2 57.1%, fixed-n0-t0p8 19.6%, fixed-n0p05-t1-s4 14.9%, fixed-n0p05-t0p4-s2 4.5%
+   Linear overlap peak of the pick: median 8.85%, highest 9.50%; highest Noise of a winner 0.05
+   equal weights pick fixed-n0p05-t1-s2 (Linear overlap peak 8.85%)
+   pool | layouts | different winners | same winner as in all | changed although the earlier winner is still there and the winner is not new
+   Noise 0 and 0.05           |  36 |  9 | 100.0% |   0.0%
+   Noise up to 0.1            |  66 |  9 | 100.0% |   0.0%
+   Noise up to 0.2            |  96 |  9 | 100.0% |   0.0%
+   All 126 layouts            | 126 |  9 | 100.0% |   0.0%
+   All 126 and the NYU map    | 127 | 10 |  81.8% |   0.0% | NYU map wins 18.2%
+
+   Range of each scaled term over the candidates (the rescaling over the pool makes every range 1):
+   Original movement  0.251 to 0.257  (range 0.006); NYU map 0.287
+   Adjacency          0.422 to 0.570  (range 0.148); NYU map 0.553
+   Orientation        0.342 to 0.527  (range 0.185); NYU map 0.614
+   Roughness          0.565 to 0.565  (range 0.000); NYU map 0.565
+   States split       0.182 to 0.591  (range 0.409); NYU map 0.023
+   Score with equal weights: 0.359 to 0.492; NYU map 0.408
+
+2. Five layouts of evidence/ on three grids
+   layout | Original movement | Adjacency | Orientation | Roughness | States split | score, equal weights | wins: rescaled over the pool | wins: fixed scale | Linear overlap peak
+   NYU                    | 0.287 | 0.553 | 0.614 | 0.565 | 0.023 | 0.408 |   5.9% |  13.2% | 18.26%
+   fixed-n0p1-t1          | 0.252 | 0.433 | 0.364 | 0.565 | 0.250 | 0.373 |  11.1% |   6.6% | 9.58%
+   fixed-n0-t0p6          | 0.252 | 0.431 | 0.342 | 0.565 | 0.364 | 0.391 |   4.1% |   2.8% | 9.15%
+   gen-n0-t0p3-s10-none   | 0.399 | 0.412 | 0.357 | 0.372 | 0.182 | 0.344 |  50.9% |  56.7% | 9.81%
+   gen-n0p05-t1-s40-y     | 0.283 | 0.410 | 0.343 | 0.534 | 0.227 | 0.359 |  28.0% |  20.7% | 10.00%
+   rescaled over the pool: adding the NYU map changes the winner among the other four for 33.1% of the weight sets
+   fixed scale: adding the NYU map changes the winner among the other four for 0.0% of the weight sets

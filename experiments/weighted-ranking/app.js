@@ -82,15 +82,11 @@
     try { const p = readParameters(); $('combination-note').textContent = `${p.combinations.length} combinations`; $('input-error').hidden = true; }
     catch (error) { $('combination-note').textContent = error.message; }
   }
-  function batchScale() { return Collection.scale(state.results); }
-  function savedScale() { return Collection.scale(savedLayouts.list(state.weights).map(entry => entry.result)); }
-  function score(result, scale) { return Collection.score(result, state.weights, scale); }
+  function score(result) { return Collection.score(result, state.weights); }
   function sortedResults() { return Collection.rank(state.results, state.weights); }
   function paramsText(p) { return p.mode === 'nyu-fixed' ? `Noise ${p.noise} · Transform ${p.transform} · Fixed NYU cells` : `Noise ${p.noise} · Transform ${p.transform} · Smooth ${p.smooth} · Shift ${p.shift}`; }
   function fmt(x) { return Number.isFinite(x) ? x.toFixed(4) : '—'; }
   function fmtTerm(key, x) { return key === 'statesSplit' && Number.isFinite(x) ? String(x) : fmt(x); }
-  // A score needs other layouts to compare against.
-  function scoreText(result, scale) { return scale.count ? fmt(score(result, scale)) : '—'; }
   function element(tag, cls, text) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -166,11 +162,11 @@
       render();
     } catch (error) { $('saved-status').textContent = error.message; }
   }
-  function metricRow(label, result, selected, scale) {
+  function metricRow(label, result, selected) {
     const row = element('tr', selected ? 'selected-row' : '');
     const title = element('th', '', label); title.scope = 'row'; row.append(title);
     const values = Collection.termValues(result);
-    [scoreText(result, scale), ...termKeys.map(key => fmtTerm(key, values[key])), fmt(result.metrics.distance)].forEach(text => row.append(element('td', '', text)));
+    [fmt(score(result)), ...termKeys.map(key => fmtTerm(key, values[key])), fmt(result.metrics.distance)].forEach(text => row.append(element('td', '', text)));
     return row;
   }
   function renderSelected(sorted) {
@@ -187,12 +183,10 @@
     $('save-selected').disabled = !result || isSaved;
     $('save-selected').textContent = isSaved ? 'Saved' : 'Save layout';
     $('metrics-body').replaceChildren();
-    // The reference is scored on the scale of the layouts it is compared with.
-    const scale = entry ? savedScale() : batchScale();
-    if (reference) $('metrics-body').append(metricRow(reference.label, reference.result, false, scale));
+    if (reference) $('metrics-body').append(metricRow(reference.label, reference.result, false));
     $('metrics-comparison').hidden = !result && !reference;
     if (result) {
-      $('metrics-body').append(metricRow(`Selected layout ${result.id}`, result, true, scale));
+      $('metrics-body').append(metricRow(`Selected layout ${result.id}`, result, true));
     }
     if (reference) drawResult($('source-map'), reference.result); else drawSource();
     drawResult($('selected-map'), result);
@@ -216,7 +210,7 @@
     $('export').disabled = $('export-scope').value === 'selected' ? !count : !state.results.length;
   }
   function renderSaved() {
-    const entries = savedLayouts.list(state.weights), scale = savedScale();
+    const entries = savedLayouts.list(state.weights);
     $('saved-count').textContent = entries.length;
     $('saved-empty').hidden = entries.length > 0;
     $('export-saved').disabled = entries.length === 0;
@@ -246,7 +240,7 @@
       canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `Saved layout ${entry.originalId}, batch ${entry.batchId}`);
       const description = element('p', 'muted', `${modeLabels[entry.result.mode]} · ${entry.result.parameters.shape} · Batch ${entry.batchId}`);
       const actions = element('div', 'saved-card-actions');
-      actions.append(element('span', 'saved-score', `Score ${fmt(score(entry.result, scale))}`));
+      actions.append(element('span', 'saved-score', `Score ${fmt(score(entry.result))}`));
       const view = element('button', '', state.savedPreview === entry.key ? 'Viewing' : 'View'); view.type = 'button';
       view.addEventListener('click', () => { state.savedPreview = entry.key; render(); $('selected-title').scrollIntoView({behavior: 'smooth', block: 'center'}); });
       actions.append(view); card.append(top, description, canvas, actions); fragment.append(card);
@@ -256,10 +250,7 @@
   }
   function render() {
     state.renderPending = false; updateBounds();
-    const sorted = sortedResults(), scale = batchScale();
-    const constant = scale.count > 1 ? terms.filter(term => scale.constant.includes(term.key)).map(term => term.label) : [];
-    $('constant-note').hidden = !constant.length;
-    $('constant-note').textContent = `Constant in this batch, so not scored: ${constant.join(', ')}.`;
+    const sorted = sortedResults();
     if (!state.manualSelection && sorted.length) state.selected = sorted[0].id;
     renderSelected(sorted);
     $('result-summary').textContent = `${modeLabels[state.mode]} · ${state.completed}/${state.total} processed · ${state.results.length} valid · ${state.failures.length} rejected · ${new Set(state.results.map(r => r.signature)).size} unique layouts`;
@@ -291,7 +282,7 @@
       });
       selection.append(checkbox, element('span', 'rank', `#${rank + 1}`), element('small', '', `Layout ${result.id}`));
       heading.append(selection);
-      const scoreLabel = element('span', 'score', fmt(score(result, scale))); scoreLabel.title = 'Weighted score, 0 to 1 within this batch; lower is better'; top.append(heading, scoreLabel);
+      const scoreLabel = element('span', 'score', fmt(score(result))); scoreLabel.title = 'Weighted score: 0 is ideal, 1 is about a random assignment; lower is better'; top.append(heading, scoreLabel);
       const canvas = element('canvas'); canvas.dataset.result = result.id; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `Hex map for layout ${result.id}`);
       const metrics = element('div', 'card-metrics'), values = Collection.termValues(result);
       terms.forEach(term => { const div = element('div'); div.append(element('span', '', term.label), element('b', '', fmtTerm(term.key, values[term.key]))); metrics.append(div); });
@@ -400,12 +391,12 @@
     $('progress-status').textContent = `Reranked ${state.results.length} layouts.${Object.values(weights).every(x => x === 0) ? ' All weights are zero; showing generation order.' : ''}`;
   });
   function candidateRecord(result, rank, cost) {
-    return {rank, id: result.id, mode: result.mode, parameters: result.parameters, metrics: result.metrics, stateMetrics: result.stateMetrics, weightedCost: cost,
+    return {rank, id: result.id, mode: result.mode, parameters: result.parameters, metrics: result.metrics, stateMetrics: result.stateMetrics, scoreReference: result.scoreReference, weightedCost: cost,
       cells: result.cells, grid: result.grid, step: result.step, radius: result.radius, referenceStep: result.referenceStep,
       diagnostics: result.diagnostics, perRegion: result.perRegion,
       sourceCandidateId: result.sourceCandidateId, sourceBatchId: result.sourceBatchId};
   }
-  function exportPayload(candidates, scope, scale) {
+  function exportPayload(candidates, scope) {
     const modes = new Set(candidates.map(result => result.mode));
     const includesNyu = modes.has('nyu-fixed');
     return {format: 'hex-layout-lab-v2', mode: modes.size === 1 ? [...modes][0] : 'mixed', algorithm: E.version,
@@ -413,8 +404,8 @@
       completed: scope === 'saved' ? candidates.length : state.completed,
       total: scope === 'saved' ? candidates.length : state.total,
       incomplete: scope === 'saved' ? false : state.completed < state.total, weights: {...state.weights},
-      scoring: {terms: termKeys, rule: 'Each term is rescaled to 0-1 over the pool (0 best, 1 worst). weightedCost is the weighted mean of the rescaled terms. Terms that are constant in the pool are left out.',
-        pool: scope === 'saved' ? 'saved layouts' : 'current batch', poolSize: scale.count, min: scale.min, max: scale.max, constant: scale.constant},
+      scoring: {terms: termKeys, rule: 'Each term is put on a fixed scale: 0 is ideal and 1 is about what a random assignment gives. Original movement, Adjacency, Orientation and States split are divided by the reference values; Roughness r becomes r / (1 + r). weightedCost is the weighted mean of the scaled terms and does not depend on the other layouts.',
+        reference: candidates[0]?.scoreReference},
       failures: scope === 'saved' ? [] : state.failures,
       nyuTarget: includesNyu ? DATA.nyuTarget : undefined,
       originalNyuBaseline: includesNyu && baseline ? {metrics: baseline.metrics, stateMetrics: baseline.stateMetrics, diagnostics: baseline.diagnostics, cells: baseline.cells, radius: baseline.radius} : undefined,
@@ -435,15 +426,14 @@
   $('export').addEventListener('click', () => {
     const scope = $('export-scope').value;
     // Filter after ranking so selected candidates retain their displayed ranks.
-    const scale = batchScale();
-    const candidates = sortedResults().map((result, index) => candidateRecord(result, index + 1, score(result, scale)))
+    const candidates = sortedResults().map((result, index) => candidateRecord(result, index + 1, score(result)))
       .filter(result => scope !== 'selected' || state.exportIds.has(String(result.id)));
-    downloadExport(exportPayload(candidates, scope, scale), `hex-layout-${state.mode}-${state.shape}-${scope}`, 'export-status');
+    downloadExport(exportPayload(candidates, scope), `hex-layout-${state.mode}-${state.shape}-${scope}`, 'export-status');
   });
   $('export-saved').addEventListener('click', () => {
     const candidates = Collection.exportCandidates(savedLayouts.list(state.weights), state.weights)
       .map((result, index) => candidateRecord(result, index + 1, result.score));
-    downloadExport(exportPayload(candidates, 'saved', savedScale()), 'hex-layout-saved-group', 'saved-status');
+    downloadExport(exportPayload(candidates, 'saved'), 'hex-layout-saved-group', 'saved-status');
   });
   const main = DATA.groups.find(g => g.id === 'mainland');
   $('boundary-note').textContent = `The mainland boundary uses the largest exterior Census ring: ${main.boundary.length} vertices resampled to 512 equally spaced points. Small offshore rings and holes do not constrain generation; the reference map shows all original geometry. Self-intersecting generated boundaries are rejected.`;

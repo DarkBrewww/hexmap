@@ -1,0 +1,4 @@
+# Large files that the scripts write again; see README.md.
+fixed_layouts.json
+generated_layouts.json
+morph_scores_output.txt

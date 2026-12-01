@@ -1,0 +1,13 @@
+start,label,arm,swaps,d_direction,pairs_lost,d_linear_peak,d_linear_mean,d_forsch_peak,d_forsch_mean,joint_fit_linear_peak,joint_fit_linear_mean,joint_fit_forsch_peak,joint_fit_forsch_mean
+fixed-n0-t1,good,fewer-contacts,80/80/80,0.217,215.7,4.599,3.525,3.468,2.005,4.154,3.968,4.276,2.719
+fixed-n0-t1,good,more-contacts,31/33/30,0.242,-42.7,0.430,0.260,0.969,0.444,-0.724,-0.737,-0.767,-0.504
+fixed-n0-t1,good,raise-direction,80/80/80,11.744,0.0,5.643,3.435,5.227,2.497,4.059,1.992,3.260,1.419
+fixed-n0-t1,good,lower-direction,19/19/19,-0.711,0.0,-0.092,0.088,0.123,0.127,-0.246,-0.121,-0.197,-0.086
+fixed-n0p2-t0-s3,medium,fewer-contacts,80/80/80,0.220,221.0,2.890,2.874,2.764,2.009,4.256,4.066,4.381,2.786
+fixed-n0p2-t0-s3,medium,more-contacts,54/54/54,0.210,-76.0,-0.135,-0.022,0.485,0.230,-1.365,-1.350,-1.427,-0.924
+fixed-n0p2-t0-s3,medium,raise-direction,80/80/80,12.221,0.0,5.598,3.622,5.581,2.900,4.224,2.073,3.392,1.476
+fixed-n0p2-t0-s3,medium,lower-direction,53/54/54,-2.478,0.0,-0.561,-0.143,-0.468,-0.160,-0.856,-0.420,-0.688,-0.299
+fixed-n0p4-t0-s4,bad,fewer-contacts,80/80/80,0.202,232.0,1.339,2.086,0.593,1.250,4.458,4.263,4.591,2.921
+fixed-n0p4-t0-s4,bad,more-contacts,80/80/80,0.062,-121.0,-2.306,-1.340,-2.245,-1.060,-2.267,-2.195,-2.348,-1.503
+fixed-n0p4-t0-s4,bad,raise-direction,80/80/80,12.697,0.0,6.275,3.834,5.746,2.677,4.388,2.154,3.524,1.534
+fixed-n0p4-t0-s4,bad,lower-direction,80/80/80,-5.166,0.0,-1.068,-0.544,-1.242,-0.554,-1.785,-0.876,-1.434,-0.624

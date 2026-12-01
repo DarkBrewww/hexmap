@@ -1,0 +1,5 @@
+# Large files that the scripts write again; see README.md.
+grids.json
+grids-metrics/*
+!grids-metrics/layout_metrics.csv
+morph_scores_output.txt

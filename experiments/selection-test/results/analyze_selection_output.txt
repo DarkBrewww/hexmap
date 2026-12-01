@@ -1,0 +1,31 @@
+fixed-mixed: 80 layouts, Linear peak 8.78 to 15.76 (median 9.77), Forsch peak 12.43 to 19.11; beats chance at a rank sum of 55 or less
+   fixed scale, equal weights           picks 9.11 9.74 9.25 | ranks 9 40 16 sum 65 (random as good 8.2%) no | mean 9.37 | forsch sum 71 no
+   fixed scale, Orientation 3           picks 9.11 9.74 8.90 | ranks 9 40 3 sum 52 (random as good 4.1%) BEATS | mean 9.25 | forsch sum 64 no
+   rescaled in pool, equal weights      picks 9.27 9.03 9.56 | ranks 18 7 34 sum 59 (random as good 6.1%) no | mean 9.29 | forsch sum 71 no | with extras: sum 61
+   rescaled in pool, Orientation 3      picks 9.03 9.27 9.22 | ranks 7 18 12 sum 37 (random as good 1.4%) BEATS | mean 9.17 | forsch sum 41 BEATS | with extras: sum 28
+   Reference: Orientation alone         picks 9.03 9.21 9.28 | ranks 7 11 20 sum 38 (random as good 1.5%) BEATS | mean 9.17 | forsch sum 48 BEATS
+fixed-good: 20 layouts, Linear peak 8.78 to 9.51 (median 9.24), Forsch peak 12.43 to 13.31; beats chance at a rank sum of 15 or less
+   fixed scale, equal weights           picks 8.90 9.23 8.86 | ranks 3 10 2 sum 15 (random as good 4.6%) BEATS | mean 9.00 | forsch sum 25 no
+   fixed scale, Orientation 3           picks 8.90 9.27 8.86 | ranks 3 12 2 sum 17 (random as good 7.3%) no | mean 9.01 | forsch sum 27 no
+   rescaled in pool, equal weights      picks 9.27 9.03 9.22 | ranks 12 7 9 sum 28 (random as good 38.2%) no | mean 9.17 | forsch sum 30 no | with extras: sum 25
+   rescaled in pool, Orientation 3      picks 9.03 9.21 9.27 | ranks 7 8 12 sum 27 (random as good 34.5%) no | mean 9.17 | forsch sum 35 no | with extras: sum 22
+   Reference: Orientation alone         picks 9.03 9.21 9.28 | ranks 7 8 13 sum 28 (random as good 38.2%) no | mean 9.17 | forsch sum 32 no
+generated-mixed: 65 layouts, Linear peak 9.82 to 17.61 (median 10.85), Forsch peak 13.85 to 20.50; beats chance at a rank sum of 45 or less
+   fixed scale, equal weights           picks 10.62 10.12 9.95 | ranks 28 5 2 sum 35 (random as good 2.2%) BEATS | mean 10.23 | forsch sum 54 no
+   fixed scale, Orientation 3           picks 10.12 9.95 10.62 | ranks 5 2 28 sum 35 (random as good 2.2%) BEATS | mean 10.23 | forsch sum 54 no
+   rescaled in pool, equal weights      picks 9.95 10.12 10.25 | ranks 2 5 12 sum 19 (random as good 0.3%) BEATS | mean 10.11 | forsch sum 55 no | with extras: sum 35
+   rescaled in pool, Orientation 3      picks 9.95 10.12 10.25 | ranks 2 5 12 sum 19 (random as good 0.3%) BEATS | mean 10.11 | forsch sum 55 no | with extras: sum 8
+   Reference: Orientation alone         picks 9.82 10.42 9.99 | ranks 1 18 3 sum 22 (random as good 0.5%) BEATS | mean 10.08 | forsch sum 20 BEATS
+generated-good: 19 layouts, Linear peak 9.82 to 10.85 (median 10.25), Forsch peak 13.85 to 15.05; beats chance at a rank sum of 14 or less
+   fixed scale, equal weights           picks 9.95 10.25 10.48 | ranks 2 10 17 sum 29 (random as good 47.9%) no | mean 10.23 | forsch sum 44 no
+   fixed scale, Orientation 3           picks 9.95 10.25 10.48 | ranks 2 10 17 sum 29 (random as good 47.9%) no | mean 10.23 | forsch sum 44 no
+   rescaled in pool, equal weights      picks 9.95 10.25 10.17 | ranks 2 10 6 sum 18 (random as good 10.5%) no | mean 10.12 | forsch sum 43 no | with extras: sum 13
+   rescaled in pool, Orientation 3      picks 9.95 10.25 9.82 | ranks 2 10 1 sum 13 (random as good 3.2%) BEATS | mean 10.01 | forsch sum 32 no | with extras: sum 17
+   Reference: Orientation alone         picks 9.82 10.42 9.99 | ranks 1 14 3 sum 18 (random as good 10.5%) no | mean 10.08 | forsch sum 19 no
+fixed scale        equal weights  beats chance in 2 of 4 pools; mean share of random draws as good 15.7%
+fixed scale        Orientation 3  beats chance in 2 of 4 pools; mean share of random draws as good 15.4%
+rescaled in pool   equal weights  beats chance in 1 of 4 pools; mean share of random draws as good 13.8%
+rescaled in pool   Orientation 3  beats chance in 3 of 4 pools; mean share of random draws as good 9.8%
+FAILED  1. Mixed pools: all four candidates beat chance on both grids  [6 of 8 cases beat chance; rank sums 65, 52, 59, 37, 35, 35, 19, 19]
+FAILED  2. Good pools: at most one of the eight cases beats chance  [2 of 8 cases beat chance; rank sums 15, 17, 28, 27, 29, 29, 18, 13]
+FAILED  3. Fixed scale: the picks of Orientation 3 have a mean Linear peak no higher than those of equal weights, in each pool  [fixed-mixed: 9.25% against 9.37%; fixed-good: 9.01% against 9.00%; generated-mixed: 10.23% against 10.23%; generated-good: 10.23% against 10.23%]

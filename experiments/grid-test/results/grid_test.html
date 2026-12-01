@@ -1,0 +1,377 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Grid test</title><style>
+.viz-root { color-scheme: light; --surface-1: #fcfcfb; --surface-2: #f3f2ef; --text-primary: #0b0b0b;
+  --text-secondary: #52514e; --text-muted: #77756f; --grid: #e4e3df; --axis: #b9b7b0;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark; --surface-1: #1a1a19;
+    --surface-2: #232321; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a988f;
+    --grid: #2e2e2b; --axis: #55534d; --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+}
+:root[data-theme="dark"] .viz-root { color-scheme: dark; --surface-1: #1a1a19; --surface-2: #232321;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a988f; --grid: #2e2e2b;
+  --axis: #55534d; --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+body { margin: 0; background: var(--surface-1); }
+.viz-root { background: var(--surface-1); color: var(--text-primary);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 32px 0 8px; }
+p, li { color: var(--text-secondary); } .muted { color: var(--text-muted); font-size: 12px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; margin: 8px 0; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child, td:first-child { text-align: left; } th { color: var(--text-secondary); font-weight: 600; }
+.figs { display: flex; flex-wrap: wrap; gap: 16px; }
+figure { margin: 0; flex: 1 1 300px; max-width: 470px; } figcaption { color: var(--text-secondary); font-size: 13px; }
+svg { max-width: 100%; height: auto; overflow: visible; display: block; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+svg text { fill: var(--text-secondary); font-size: 11px; } svg .title { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+svg .grid { stroke: var(--grid); stroke-width: 1; } svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .zero { stroke: var(--axis); stroke-width: 1.5; }
+svg .s1 { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; }
+svg .s2 { fill: var(--series-2); stroke: var(--surface-1); stroke-width: 2; }
+svg .s3 { fill: var(--series-3); stroke: var(--surface-1); stroke-width: 2; }
+svg .hit { fill: transparent; stroke: none; } svg g.pt:hover circle:not(.hit) { stroke: var(--text-primary); }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 6px; vertical-align: -1px; background: var(--c); }
+@media (max-width: 600px) { table { font-size: 12px; } th, td { padding: 4px 6px; } }
+
+svg .s1h { fill: var(--surface-1); stroke: var(--series-1); stroke-width: 2; }
+svg .l1, svg .l2, svg .l3 { fill: none; stroke-width: 2; } svg .l1 { stroke: var(--series-1); }
+svg .l2 { stroke: var(--series-2); } svg .l3 { stroke: var(--series-3); } svg .dash { stroke-dasharray: 5 4; }
+svg .fit { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.legend span.hollow::before { background: transparent; border: 2px solid var(--c); width: 6px; height: 6px; }
+td.neg { color: var(--series-1); } td.pos { color: var(--series-2); }
+.figs.three figure { flex: 1 1 280px; max-width: 320px; } .figs.two figure { flex: 1 1 420px; max-width: 480px; }
+table.arms td:nth-child(2), table.arms th:nth-child(2) { text-align: left; white-space: nowrap; }
+
+td.yes { color: var(--series-3); font-weight: 600; } td.no { color: var(--series-2); font-weight: 600; }
+td.left, th.left { text-align: left; } h3 { font-size: 15px; margin: 20px 0 6px; } td:first-child { white-space: nowrap; }
+svg .ctx { fill: var(--text-muted); stroke: var(--surface-1); stroke-width: 2; }
+.legend span.ctx { --c: var(--text-muted); }
+</style></head><body><div class='viz-root'>
+<h1>Grid test: does the grid itself change the morph overlap?</h1><p>Part A keeps every district in its cell and changes the grid. Part B runs the generator at Noise 0 over its grid settings. 79 layouts.</p>
+<h2>The predictions</h2><p>Written in README.md before the morph scores of these layouts were seen.</p><div class="table-wrap"><table><tr><th>Prediction</th><th>Held</th><th class='left'>Observed</th></tr>
+<tr><td>1. Shift: Linear peak and mean within 0.1 points of the unchanged layout</td><td class='yes'>yes</td><td class='left'>largest change: peak 0.016, mean 0.003 points</td></tr>
+<tr><td>2. Scale: Linear peak within 0.1 points of the unchanged layout</td><td class='yes'>yes</td><td class='left'>largest change of the peak 0.045 points; of the mean 0.120</td></tr>
+<tr><td>3. Hexagon size: radius-0p6 has a lower Linear peak than the full-size layout of the same start</td><td class='yes'>yes</td><td class='left'>gen-default: 4.30% at 0.6 against 10.41% at full size; nyu-n0-t1: 3.79% at 0.6 against 10.17% at full size</td></tr>
+<tr><td>4. Spread across grids: at least 1 point between the lowest and the highest Linear peak</td><td class='yes'>yes</td><td class='left'>9.05% to 11.49%, a spread of 2.43 points over 64 layouts</td></tr>
+<tr><td>5. Direction error across grids: Spearman correlation with the Linear peak below +0.5</td><td class='yes'>yes</td><td class='left'>+0.09</td></tr>
+<tr><td>6. Generated grids against the NYU grid: more than half above 9.25%</td><td class='yes'>yes</td><td class='left'>63 of 64</td></tr>
+</table></div>
+<h2>Part A: the same assignment on a changed grid</h2><p>Changes are from <code>same</code>, in points. The NYU start written as a generated layout scores 8.921%, and 8.921% in <code>../fixed-grid-overlap/</code>.</p>
+<h3>gen-default</h3><div class="table-wrap"><table><tr><th>Variant</th><th>Hexagon size</th><th>Direction error (deg)</th><th>Pairs in contact</th><th>Linear peak (%)</th><th>Change</th><th>Linear mean, change</th><th>Forsch peak (%)</th><th>Change</th><th>Forsch mean, change</th><th>Self-crossing peak, Linear / Forsch</th><th>Area change, mean</th></tr>
+<tr><td>same</td><td>1.000</td><td>30.3</td><td>612</td><td>10.41</td><td>+0.00</td><td>+0.00</td><td>14.20</td><td>+0.00</td><td>+0.00</td><td>38 / 11</td><td>1.124</td></tr>
+<tr><td>shift-x2</td><td>1.000</td><td>30.3</td><td>612</td><td>10.43</td><td>+0.02</td><td>+0.00</td><td>14.23</td><td>+0.04</td><td>+0.01</td><td>38 / 11</td><td>1.124</td></tr>
+<tr><td>shift-y2</td><td>1.000</td><td>30.3</td><td>612</td><td>10.40</td><td>-0.01</td><td>-0.00</td><td>14.20</td><td>+0.00</td><td>+0.01</td><td>38 / 11</td><td>1.124</td></tr>
+<tr><td>scale-0p8</td><td>1.000</td><td>30.3</td><td>612</td><td>10.37</td><td>-0.04</td><td>-0.04</td><td>13.04</td><td>-1.16</td><td>-1.05</td><td>38 / 11</td><td>1.109</td></tr>
+<tr><td>scale-1p25</td><td>1.000</td><td>30.3</td><td>612</td><td>10.44</td><td>+0.02</td><td>-0.04</td><td>15.64</td><td>+1.44</td><td>+1.27</td><td>37 / 11</td><td>1.189</td></tr>
+<tr><td>radius-0p6</td><td>0.600</td><td>30.3</td><td>612</td><td>4.30</td><td>-6.11</td><td>-4.43</td><td>4.21</td><td>-9.99</td><td>-6.93</td><td>37 / 11</td><td>1.129</td></tr>
+<tr><td>radius-0p8</td><td>0.800</td><td>30.3</td><td>612</td><td>6.35</td><td>-4.06</td><td>-3.17</td><td>7.55</td><td>-6.64</td><td>-4.81</td><td>38 / 11</td><td>1.109</td></tr>
+</table></div>
+<h3>nyu-n0-t1</h3><div class="table-wrap"><table><tr><th>Variant</th><th>Hexagon size</th><th>Direction error (deg)</th><th>Pairs in contact</th><th>Linear peak (%)</th><th>Change</th><th>Linear mean, change</th><th>Forsch peak (%)</th><th>Change</th><th>Forsch mean, change</th><th>Self-crossing peak, Linear / Forsch</th><th>Area change, mean</th></tr>
+<tr><td>same</td><td>0.958</td><td>30.2</td><td>616</td><td>8.92</td><td>+0.00</td><td>+0.00</td><td>12.53</td><td>+0.00</td><td>+0.00</td><td>36 / 11</td><td>1.138</td></tr>
+<tr><td>shift-x2</td><td>0.958</td><td>30.2</td><td>616</td><td>8.91</td><td>-0.01</td><td>-0.00</td><td>12.54</td><td>+0.02</td><td>-0.00</td><td>36 / 11</td><td>1.138</td></tr>
+<tr><td>shift-y2</td><td>0.958</td><td>30.2</td><td>616</td><td>8.92</td><td>+0.00</td><td>-0.00</td><td>12.53</td><td>-0.00</td><td>+0.00</td><td>36 / 11</td><td>1.138</td></tr>
+<tr><td>scale-0p8</td><td>0.958</td><td>30.2</td><td>616</td><td>8.91</td><td>-0.01</td><td>+0.06</td><td>11.40</td><td>-1.13</td><td>-0.96</td><td>36 / 11</td><td>1.108</td></tr>
+<tr><td>scale-1p25</td><td>0.958</td><td>30.2</td><td>616</td><td>8.95</td><td>+0.03</td><td>-0.12</td><td>13.90</td><td>+1.37</td><td>+1.18</td><td>39 / 11</td><td>1.216</td></tr>
+<tr><td>radius-0p6</td><td>0.600</td><td>30.2</td><td>616</td><td>3.79</td><td>-5.13</td><td>-3.49</td><td>4.01</td><td>-8.52</td><td>-6.07</td><td>37 / 11</td><td>1.119</td></tr>
+<tr><td>radius-0p8</td><td>0.800</td><td>30.2</td><td>616</td><td>5.87</td><td>-3.05</td><td>-2.21</td><td>7.49</td><td>-5.04</td><td>-3.84</td><td>37 / 11</td><td>1.110</td></tr>
+<tr><td>radius-1</td><td>1.000</td><td>30.2</td><td>616</td><td>10.17</td><td>+1.25</td><td>+1.11</td><td>14.58</td><td>+2.05</td><td>+1.51</td><td>36 / 11</td><td>1.150</td></tr>
+</table></div>
+<p>The NYU grid draws its hexagons at 0.958 of full size and the generator at full size. Drawn at full size, the NYU start has a Linear peak of 10.17% in place of 8.92% (Forsch 14.58% in place of 12.53%). The generator start at the same size has 10.41% (Forsch 14.20%).</p>
+<h2>Part B: the generator's grid settings</h2><p>64 layouts at Noise 0. The grey marks are the six Noise 0 layouts on the NYU grid (hexagons drawn at 0.958 of full size).</p>
+<div class='legend'><span style='--c: var(--series-1)'>Transform 0</span><span style='--c: var(--series-2)'>Transform 0.5</span><span style='--c: var(--series-3)'>Transform 1</span><span class='ctx'>NYU grid, Noise 0</span></div><div class='figs two'>
+<figure><svg width="460" viewBox="0 0 460 320" role="img" aria-label="Direction error and Linear peak"><text class="title" x="52" y="14">Direction error and Linear peak</text><line class="grid" x1="52" x2="444" y1="276" y2="276"/><text x="46" y="280" text-anchor="end">8</text><line class="grid" x1="52" x2="444" y1="214" y2="214"/><text x="46" y="218" text-anchor="end">9</text><line class="grid" x1="52" x2="444" y1="152" y2="152"/><text x="46" y="156" text-anchor="end">10</text><line class="grid" x1="52" x2="444" y1="90" y2="90"/><text x="46" y="94" text-anchor="end">11</text><line class="grid" x1="52" x2="444" y1="28" y2="28"/><text x="46" y="32" text-anchor="end">12</text><text x="52" y="292" text-anchor="middle">29</text><text x="150" y="292" text-anchor="middle">30</text><text x="248" y="292" text-anchor="middle">31</text><text x="346" y="292" text-anchor="middle">32</text><text x="444" y="292" text-anchor="middle">33</text><line class="axis" x1="52" x2="444" y1="276" y2="276"/><text x="248" y="314" text-anchor="middle">Direction error (deg)</text><text transform="translate(12,152) rotate(-90)" text-anchor="middle">Linear overlap, peak (%)</text><g class="pt"><title>grid-side-t0-s10-none
+Direction error (deg): 31.77
+Linear overlap, peak (%): 9.888</title><circle class="hit" cx="323.568" cy="158.944" r="8"/><circle class="s1" cx="323.568" cy="158.944" r="4"/></g><g class="pt"><title>grid-side-t0-s10-x
+Direction error (deg): 31.82
+Linear overlap, peak (%): 10.45</title><circle class="hit" cx="328.056" cy="124.224" r="8"/><circle class="s1" cx="328.056" cy="124.224" r="4"/></g><g class="pt"><title>grid-side-t0-s10-y
+Direction error (deg): 31.87
+Linear overlap, peak (%): 9.907</title><circle class="hit" cx="333.368" cy="157.766" r="8"/><circle class="s1" cx="333.368" cy="157.766" r="4"/></g><g class="pt"><title>grid-side-t0-s10-xy
+Direction error (deg): 31.89
+Linear overlap, peak (%): 10.54</title><circle class="hit" cx="335.622" cy="118.582" r="8"/><circle class="s1" cx="335.622" cy="118.582" r="4"/></g><g class="pt"><title>grid-side-t0-s20-none
+Direction error (deg): 30.9
+Linear overlap, peak (%): 9.653</title><circle class="hit" cx="237.965" cy="173.514" r="8"/><circle class="s1" cx="237.965" cy="173.514" r="4"/></g><g class="pt"><title>grid-side-t0-s20-x
+Direction error (deg): 31.23
+Linear overlap, peak (%): 10.24</title><circle class="hit" cx="270.334" cy="136.81" r="8"/><circle class="s1" cx="270.334" cy="136.81" r="4"/></g><g class="pt"><title>grid-side-t0-s20-y
+Direction error (deg): 31.49
+Linear overlap, peak (%): 9.73</title><circle class="hit" cx="296.206" cy="168.74" r="8"/><circle class="s1" cx="296.206" cy="168.74" r="4"/></g><g class="pt"><title>grid-side-t0-s20-xy
+Direction error (deg): 31.18
+Linear overlap, peak (%): 10.67</title><circle class="hit" cx="265.552" cy="110.212" r="8"/><circle class="s1" cx="265.552" cy="110.212" r="4"/></g><g class="pt"><title>grid-side-t0-s40-none
+Direction error (deg): 31.39
+Linear overlap, peak (%): 9.739</title><circle class="hit" cx="286.504" cy="168.182" r="8"/><circle class="s1" cx="286.504" cy="168.182" r="4"/></g><g class="pt"><title>grid-side-t0-s40-x
+Direction error (deg): 31.82
+Linear overlap, peak (%): 10.52</title><circle class="hit" cx="328.713" cy="120.008" r="8"/><circle class="s1" cx="328.713" cy="120.008" r="4"/></g><g class="pt"><title>grid-side-t0-s40-y
+Direction error (deg): 31.56
+Linear overlap, peak (%): 9.798</title><circle class="hit" cx="303.35" cy="164.524" r="8"/><circle class="s1" cx="303.35" cy="164.524" r="4"/></g><g class="pt"><title>grid-side-t0-s40-xy
+Direction error (deg): 31.51
+Linear overlap, peak (%): 9.942</title><circle class="hit" cx="297.686" cy="155.596" r="8"/><circle class="s1" cx="297.686" cy="155.596" r="4"/></g><g class="pt"><title>grid-base-t0-s10-none
+Direction error (deg): 31.34
+Linear overlap, peak (%): 10.43</title><circle class="hit" cx="280.869" cy="125.65" r="8"/><circle class="s1" cx="280.869" cy="125.65" r="4"/></g><g class="pt"><title>grid-base-t0-s10-x
+Direction error (deg): 31.9
+Linear overlap, peak (%): 10.36</title><circle class="hit" cx="336.318" cy="129.804" r="8"/><circle class="s1" cx="336.318" cy="129.804" r="4"/></g><g class="pt"><title>grid-base-t0-s10-y
+Direction error (deg): 31.27
+Linear overlap, peak (%): 9.588</title><circle class="hit" cx="274.705" cy="177.544" r="8"/><circle class="s1" cx="274.705" cy="177.544" r="4"/></g><g class="pt"><title>grid-base-t0-s10-xy
+Direction error (deg): 32.17
+Linear overlap, peak (%): 10.15</title><circle class="hit" cx="362.533" cy="142.886" r="8"/><circle class="s1" cx="362.533" cy="142.886" r="4"/></g><g class="pt"><title>grid-base-t0-s20-none
+Direction error (deg): 31.07
+Linear overlap, peak (%): 10.22</title><circle class="hit" cx="255.252" cy="138.608" r="8"/><circle class="s1" cx="255.252" cy="138.608" r="4"/></g><g class="pt"><title>grid-base-t0-s20-x
+Direction error (deg): 31.51
+Linear overlap, peak (%): 9.684</title><circle class="hit" cx="297.98" cy="171.592" r="8"/><circle class="s1" cx="297.98" cy="171.592" r="4"/></g><g class="pt"><title>grid-base-t0-s20-y
+Direction error (deg): 31.52
+Linear overlap, peak (%): 9.972</title><circle class="hit" cx="298.94" cy="153.736" r="8"/><circle class="s1" cx="298.94" cy="153.736" r="4"/></g><g class="pt"><title>grid-base-t0-s20-xy
+Direction error (deg): 30.34
+Linear overlap, peak (%): 9.969</title><circle class="hit" cx="183.585" cy="153.922" r="8"/><circle class="s1" cx="183.585" cy="153.922" r="4"/></g><g class="pt"><title>grid-base-t0-s40-none
+Direction error (deg): 31.14
+Linear overlap, peak (%): 9.75</title><circle class="hit" cx="261.553" cy="167.5" r="8"/><circle class="s1" cx="261.553" cy="167.5" r="4"/></g><g class="pt"><title>grid-base-t0-s40-x
+Direction error (deg): 30.98
+Linear overlap, peak (%): 9.852</title><circle class="hit" cx="245.805" cy="161.176" r="8"/><circle class="s1" cx="245.805" cy="161.176" r="4"/></g><g class="pt"><title>grid-base-t0-s40-y
+Direction error (deg): 31.9
+Linear overlap, peak (%): 9.941</title><circle class="hit" cx="336.386" cy="155.658" r="8"/><circle class="s1" cx="336.386" cy="155.658" r="4"/></g><g class="pt"><title>grid-base-t0-s40-xy
+Direction error (deg): 30.7
+Linear overlap, peak (%): 9.811</title><circle class="hit" cx="218.502" cy="163.718" r="8"/><circle class="s1" cx="218.502" cy="163.718" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-none
+Direction error (deg): 30.83
+Linear overlap, peak (%): 10.09</title><circle class="hit" cx="231.369" cy="146.172" r="8"/><circle class="s2" cx="231.369" cy="146.172" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-x
+Direction error (deg): 30.31
+Linear overlap, peak (%): 9.861</title><circle class="hit" cx="180.213" cy="160.618" r="8"/><circle class="s2" cx="180.213" cy="160.618" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-y
+Direction error (deg): 31.11
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="258.79" cy="124.658" r="8"/><circle class="s2" cx="258.79" cy="124.658" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-xy
+Direction error (deg): 31.04
+Linear overlap, peak (%): 10.87</title><circle class="hit" cx="251.675" cy="97.812" r="8"/><circle class="s2" cx="251.675" cy="97.812" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-none
+Direction error (deg): 29.93
+Linear overlap, peak (%): 10.09</title><circle class="hit" cx="143.081" cy="146.172" r="8"/><circle class="s2" cx="143.081" cy="146.172" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-x
+Direction error (deg): 30.27
+Linear overlap, peak (%): 10.35</title><circle class="hit" cx="176.313" cy="130.424" r="8"/><circle class="s2" cx="176.313" cy="130.424" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-y
+Direction error (deg): 29.99
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="148.569" cy="125.03" r="8"/><circle class="s2" cx="148.569" cy="125.03" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-xy
+Direction error (deg): 30.07
+Linear overlap, peak (%): 10.47</title><circle class="hit" cx="156.497" cy="122.798" r="8"/><circle class="s2" cx="156.497" cy="122.798" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-none
+Direction error (deg): 30.91
+Linear overlap, peak (%): 10.31</title><circle class="hit" cx="238.739" cy="132.47" r="8"/><circle class="s2" cx="238.739" cy="132.47" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-x
+Direction error (deg): 30.45
+Linear overlap, peak (%): 9.436</title><circle class="hit" cx="194.208" cy="186.968" r="8"/><circle class="s2" cx="194.208" cy="186.968" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-y
+Direction error (deg): 29.96
+Linear overlap, peak (%): 9.907</title><circle class="hit" cx="145.668" cy="157.766" r="8"/><circle class="s2" cx="145.668" cy="157.766" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-xy
+Direction error (deg): 29.87
+Linear overlap, peak (%): 9.842</title><circle class="hit" cx="137.015" cy="161.796" r="8"/><circle class="s2" cx="137.015" cy="161.796" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-none
+Direction error (deg): 30.27
+Linear overlap, peak (%): 10.03</title><circle class="hit" cx="176.186" cy="150.45" r="8"/><circle class="s2" cx="176.186" cy="150.45" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-x
+Direction error (deg): 31.07
+Linear overlap, peak (%): 10.37</title><circle class="hit" cx="255.036" cy="128.812" r="8"/><circle class="s2" cx="255.036" cy="128.812" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-y
+Direction error (deg): 30.29
+Linear overlap, peak (%): 10.24</title><circle class="hit" cx="178.136" cy="136.996" r="8"/><circle class="s2" cx="178.136" cy="136.996" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-xy
+Direction error (deg): 31.1
+Linear overlap, peak (%): 10.59</title><circle class="hit" cx="258.084" cy="115.482" r="8"/><circle class="s2" cx="258.084" cy="115.482" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-none
+Direction error (deg): 30.41
+Linear overlap, peak (%): 10.46</title><circle class="hit" cx="190.2" cy="123.232" r="8"/><circle class="s2" cx="190.2" cy="123.232" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-x
+Direction error (deg): 29.59
+Linear overlap, peak (%): 9.055</title><circle class="hit" cx="110.114" cy="210.59" r="8"/><circle class="s2" cx="110.114" cy="210.59" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-y
+Direction error (deg): 29.85
+Linear overlap, peak (%): 10.05</title><circle class="hit" cx="135.604" cy="149.148" r="8"/><circle class="s2" cx="135.604" cy="149.148" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-xy
+Direction error (deg): 30.64
+Linear overlap, peak (%): 9.733</title><circle class="hit" cx="212.514" cy="168.554" r="8"/><circle class="s2" cx="212.514" cy="168.554" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-none
+Direction error (deg): 29.67
+Linear overlap, peak (%): 9.997</title><circle class="hit" cx="117.689" cy="152.186" r="8"/><circle class="s2" cx="117.689" cy="152.186" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-x
+Direction error (deg): 29.86
+Linear overlap, peak (%): 9.523</title><circle class="hit" cx="136.113" cy="181.574" r="8"/><circle class="s2" cx="136.113" cy="181.574" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-y
+Direction error (deg): 30.49
+Linear overlap, peak (%): 11.01</title><circle class="hit" cx="198.089" cy="89.566" r="8"/><circle class="s2" cx="198.089" cy="89.566" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-xy
+Direction error (deg): 30.04
+Linear overlap, peak (%): 9.843</title><circle class="hit" cx="154.214" cy="161.734" r="8"/><circle class="s2" cx="154.214" cy="161.734" r="4"/></g><g class="pt"><title>grid-side-t1-s10-none
+Direction error (deg): 30.68
+Linear overlap, peak (%): 9.983</title><circle class="hit" cx="216.199" cy="153.054" r="8"/><circle class="s3" cx="216.199" cy="153.054" r="4"/></g><g class="pt"><title>grid-side-t1-s10-x
+Direction error (deg): 30.23
+Linear overlap, peak (%): 10.45</title><circle class="hit" cx="172.119" cy="124.162" r="8"/><circle class="s3" cx="172.119" cy="124.162" r="4"/></g><g class="pt"><title>grid-side-t1-s10-y
+Direction error (deg): 30.74
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="222.285" cy="125.03" r="8"/><circle class="s3" cx="222.285" cy="125.03" r="4"/></g><g class="pt"><title>grid-side-t1-s10-xy
+Direction error (deg): 31.93
+Linear overlap, peak (%): 11.49</title><circle class="hit" cx="339.493" cy="59.868" r="8"/><circle class="s3" cx="339.493" cy="59.868" r="4"/></g><g class="pt"><title>grid-side-t1-s20-none
+Direction error (deg): 30.28
+Linear overlap, peak (%): 10.41</title><circle class="hit" cx="177.42" cy="126.27" r="8"/><circle class="s3" cx="177.42" cy="126.27" r="4"/></g><g class="pt"><title>grid-side-t1-s20-x
+Direction error (deg): 30.57
+Linear overlap, peak (%): 10.78</title><circle class="hit" cx="205.801" cy="103.826" r="8"/><circle class="s3" cx="205.801" cy="103.826" r="4"/></g><g class="pt"><title>grid-side-t1-s20-y
+Direction error (deg): 30.55
+Linear overlap, peak (%): 10.23</title><circle class="hit" cx="203.831" cy="137.864" r="8"/><circle class="s3" cx="203.831" cy="137.864" r="4"/></g><g class="pt"><title>grid-side-t1-s20-xy
+Direction error (deg): 29.89
+Linear overlap, peak (%): 10.59</title><circle class="hit" cx="139.21" cy="115.234" r="8"/><circle class="s3" cx="139.21" cy="115.234" r="4"/></g><g class="pt"><title>grid-base-t1-s10-none
+Direction error (deg): 30.64
+Linear overlap, peak (%): 10.68</title><circle class="hit" cx="212.779" cy="109.902" r="8"/><circle class="s3" cx="212.779" cy="109.902" r="4"/></g><g class="pt"><title>grid-base-t1-s10-x
+Direction error (deg): 30.37
+Linear overlap, peak (%): 9.745</title><circle class="hit" cx="186.436" cy="167.81" r="8"/><circle class="s3" cx="186.436" cy="167.81" r="4"/></g><g class="pt"><title>grid-base-t1-s10-y
+Direction error (deg): 30.25
+Linear overlap, peak (%): 10.26</title><circle class="hit" cx="174.912" cy="135.88" r="8"/><circle class="s3" cx="174.912" cy="135.88" r="4"/></g><g class="pt"><title>grid-base-t1-s10-xy
+Direction error (deg): 30.66
+Linear overlap, peak (%): 10.16</title><circle class="hit" cx="214.21" cy="142.204" r="8"/><circle class="s3" cx="214.21" cy="142.204" r="4"/></g><g class="pt"><title>grid-base-t1-s20-none
+Direction error (deg): 30.95
+Linear overlap, peak (%): 10.07</title><circle class="hit" cx="243.247" cy="147.846" r="8"/><circle class="s3" cx="243.247" cy="147.846" r="4"/></g><g class="pt"><title>grid-base-t1-s20-x
+Direction error (deg): 29.88
+Linear overlap, peak (%): 10.41</title><circle class="hit" cx="138.505" cy="126.828" r="8"/><circle class="s3" cx="138.505" cy="126.828" r="4"/></g><g class="pt"><title>grid-base-t1-s20-y
+Direction error (deg): 29.73
+Linear overlap, peak (%): 9.758</title><circle class="hit" cx="123.589" cy="167.004" r="8"/><circle class="s3" cx="123.589" cy="167.004" r="4"/></g><g class="pt"><title>grid-base-t1-s20-xy
+Direction error (deg): 30.99
+Linear overlap, peak (%): 10.27</title><circle class="hit" cx="246.883" cy="135.57" r="8"/><circle class="s3" cx="246.883" cy="135.57" r="4"/></g><g class="pt"><title>fixed-n0-t1
+Direction error (deg): 30.22
+Linear overlap, peak (%): 8.921</title><circle class="hit" cx="171.472" cy="218.898" r="8"/><circle class="ctx" cx="171.472" cy="218.898" r="4"/></g><g class="pt"><title>fixed-n0-t0p8
+Direction error (deg): 30.46
+Linear overlap, peak (%): 8.932</title><circle class="hit" cx="195.188" cy="218.216" r="8"/><circle class="ctx" cx="195.188" cy="218.216" r="4"/></g><g class="pt"><title>fixed-n0-t0p6
+Direction error (deg): 29.66
+Linear overlap, peak (%): 9.152</title><circle class="hit" cx="116.807" cy="204.576" r="8"/><circle class="ctx" cx="116.807" cy="204.576" r="4"/></g><g class="pt"><title>fixed-n0-t0p4
+Direction error (deg): 30.03
+Linear overlap, peak (%): 9.215</title><circle class="hit" cx="152.597" cy="200.67" r="8"/><circle class="ctx" cx="152.597" cy="200.67" r="4"/></g><g class="pt"><title>fixed-n0-t0p2
+Direction error (deg): 30.17
+Linear overlap, peak (%): 9.151</title><circle class="hit" cx="166.317" cy="204.638" r="8"/><circle class="ctx" cx="166.317" cy="204.638" r="4"/></g><g class="pt"><title>fixed-n0-t0
+Direction error (deg): 30.5
+Linear overlap, peak (%): 9.254</title><circle class="hit" cx="199.216" cy="198.252" r="8"/><circle class="ctx" cx="199.216" cy="198.252" r="4"/></g></svg><figcaption>Spearman over the 64 generated layouts: +0.09.</figcaption></figure>
+<figure><svg width="460" viewBox="0 0 460 320" role="img" aria-label="Hex step and Linear peak"><text class="title" x="52" y="14">Hex step and Linear peak</text><line class="grid" x1="52" x2="444" y1="276" y2="276"/><text x="46" y="280" text-anchor="end">9</text><line class="grid" x1="52" x2="444" y1="226.4" y2="226.4"/><text x="46" y="230.4" text-anchor="end">9.5</text><line class="grid" x1="52" x2="444" y1="176.8" y2="176.8"/><text x="46" y="180.8" text-anchor="end">10</text><line class="grid" x1="52" x2="444" y1="127.2" y2="127.2"/><text x="46" y="131.2" text-anchor="end">10.5</text><line class="grid" x1="52" x2="444" y1="77.6" y2="77.6"/><text x="46" y="81.6" text-anchor="end">11</text><line class="grid" x1="52" x2="444" y1="28" y2="28"/><text x="46" y="32" text-anchor="end">11.5</text><text x="52" y="292" text-anchor="middle">21</text><text x="150" y="292" text-anchor="middle">22</text><text x="248" y="292" text-anchor="middle">23</text><text x="346" y="292" text-anchor="middle">24</text><text x="444" y="292" text-anchor="middle">25</text><line class="axis" x1="52" x2="444" y1="276" y2="276"/><text x="248" y="314" text-anchor="middle">Hex step (screen units)</text><text transform="translate(12,152) rotate(-90)" text-anchor="middle">Linear overlap, peak (%)</text><g class="pt"><title>grid-side-t0-s10-none
+Hex step (screen units): 24.35
+Linear overlap, peak (%): 9.888</title><circle class="hit" cx="380.214" cy="187.91" r="8"/><circle class="s1" cx="380.214" cy="187.91" r="4"/></g><g class="pt"><title>grid-side-t0-s10-x
+Hex step (screen units): 24.29
+Linear overlap, peak (%): 10.45</title><circle class="hit" cx="374.292" cy="132.358" r="8"/><circle class="s1" cx="374.292" cy="132.358" r="4"/></g><g class="pt"><title>grid-side-t0-s10-y
+Hex step (screen units): 24.32
+Linear overlap, peak (%): 9.907</title><circle class="hit" cx="377.481" cy="186.026" r="8"/><circle class="s1" cx="377.481" cy="186.026" r="4"/></g><g class="pt"><title>grid-side-t0-s10-xy
+Hex step (screen units): 24.4
+Linear overlap, peak (%): 10.54</title><circle class="hit" cx="384.77" cy="123.331" r="8"/><circle class="s1" cx="384.77" cy="123.331" r="4"/></g><g class="pt"><title>grid-side-t0-s20-none
+Hex step (screen units): 24.23
+Linear overlap, peak (%): 9.653</title><circle class="hit" cx="368.481" cy="211.222" r="8"/><circle class="s1" cx="368.481" cy="211.222" r="4"/></g><g class="pt"><title>grid-side-t0-s20-x
+Hex step (screen units): 24.18
+Linear overlap, peak (%): 10.24</title><circle class="hit" cx="363.682" cy="152.496" r="8"/><circle class="s1" cx="363.682" cy="152.496" r="4"/></g><g class="pt"><title>grid-side-t0-s20-y
+Hex step (screen units): 24.24
+Linear overlap, peak (%): 9.73</title><circle class="hit" cx="369.361" cy="203.584" r="8"/><circle class="s1" cx="369.361" cy="203.584" r="4"/></g><g class="pt"><title>grid-side-t0-s20-xy
+Hex step (screen units): 24.33
+Linear overlap, peak (%): 10.67</title><circle class="hit" cx="378.22" cy="109.939" r="8"/><circle class="s1" cx="378.22" cy="109.939" r="4"/></g><g class="pt"><title>grid-side-t0-s40-none
+Hex step (screen units): 24.3
+Linear overlap, peak (%): 9.739</title><circle class="hit" cx="375.311" cy="202.691" r="8"/><circle class="s1" cx="375.311" cy="202.691" r="4"/></g><g class="pt"><title>grid-side-t0-s40-x
+Hex step (screen units): 24.26
+Linear overlap, peak (%): 10.52</title><circle class="hit" cx="371.686" cy="125.613" r="8"/><circle class="s1" cx="371.686" cy="125.613" r="4"/></g><g class="pt"><title>grid-side-t0-s40-y
+Hex step (screen units): 24.19
+Linear overlap, peak (%): 9.798</title><circle class="hit" cx="364.437" cy="196.838" r="8"/><circle class="s1" cx="364.437" cy="196.838" r="4"/></g><g class="pt"><title>grid-side-t0-s40-xy
+Hex step (screen units): 24.1
+Linear overlap, peak (%): 9.942</title><circle class="hit" cx="356.055" cy="182.554" r="8"/><circle class="s1" cx="356.055" cy="182.554" r="4"/></g><g class="pt"><title>grid-base-t0-s10-none
+Hex step (screen units): 24.25
+Linear overlap, peak (%): 10.43</title><circle class="hit" cx="370.191" cy="134.64" r="8"/><circle class="s1" cx="370.191" cy="134.64" r="4"/></g><g class="pt"><title>grid-base-t0-s10-x
+Hex step (screen units): 24.32
+Linear overlap, peak (%): 10.36</title><circle class="hit" cx="377.481" cy="141.286" r="8"/><circle class="s1" cx="377.481" cy="141.286" r="4"/></g><g class="pt"><title>grid-base-t0-s10-y
+Hex step (screen units): 24.38
+Linear overlap, peak (%): 9.588</title><circle class="hit" cx="382.947" cy="217.67" r="8"/><circle class="s1" cx="382.947" cy="217.67" r="4"/></g><g class="pt"><title>grid-base-t0-s10-xy
+Hex step (screen units): 24.38
+Linear overlap, peak (%): 10.15</title><circle class="hit" cx="382.947" cy="162.218" r="8"/><circle class="s1" cx="382.947" cy="162.218" r="4"/></g><g class="pt"><title>grid-base-t0-s20-none
+Hex step (screen units): 24.03
+Linear overlap, peak (%): 10.22</title><circle class="hit" cx="349.144" cy="155.373" r="8"/><circle class="s1" cx="349.144" cy="155.373" r="4"/></g><g class="pt"><title>grid-base-t0-s20-x
+Hex step (screen units): 24.31
+Linear overlap, peak (%): 9.684</title><circle class="hit" cx="376.403" cy="208.147" r="8"/><circle class="s1" cx="376.403" cy="208.147" r="4"/></g><g class="pt"><title>grid-base-t0-s20-y
+Hex step (screen units): 24.22
+Linear overlap, peak (%): 9.972</title><circle class="hit" cx="367.317" cy="179.578" r="8"/><circle class="s1" cx="367.317" cy="179.578" r="4"/></g><g class="pt"><title>grid-base-t0-s20-xy
+Hex step (screen units): 24.28
+Linear overlap, peak (%): 9.969</title><circle class="hit" cx="373.677" cy="179.875" r="8"/><circle class="s1" cx="373.677" cy="179.875" r="4"/></g><g class="pt"><title>grid-base-t0-s40-none
+Hex step (screen units): 24.11
+Linear overlap, peak (%): 9.75</title><circle class="hit" cx="356.395" cy="201.6" r="8"/><circle class="s1" cx="356.395" cy="201.6" r="4"/></g><g class="pt"><title>grid-base-t0-s40-x
+Hex step (screen units): 24.19
+Linear overlap, peak (%): 9.852</title><circle class="hit" cx="364.437" cy="191.482" r="8"/><circle class="s1" cx="364.437" cy="191.482" r="4"/></g><g class="pt"><title>grid-base-t0-s40-y
+Hex step (screen units): 24.17
+Linear overlap, peak (%): 9.941</title><circle class="hit" cx="362.625" cy="182.653" r="8"/><circle class="s1" cx="362.625" cy="182.653" r="4"/></g><g class="pt"><title>grid-base-t0-s40-xy
+Hex step (screen units): 24.32
+Linear overlap, peak (%): 9.811</title><circle class="hit" cx="377.123" cy="195.549" r="8"/><circle class="s1" cx="377.123" cy="195.549" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-none
+Hex step (screen units): 23.08
+Linear overlap, peak (%): 10.09</title><circle class="hit" cx="256.26" cy="167.475" r="8"/><circle class="s2" cx="256.26" cy="167.475" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-x
+Hex step (screen units): 23.11
+Linear overlap, peak (%): 9.861</title><circle class="hit" cx="258.859" cy="190.589" r="8"/><circle class="s2" cx="258.859" cy="190.589" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-y
+Hex step (screen units): 23.09
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="257.127" cy="133.053" r="8"/><circle class="s2" cx="257.127" cy="133.053" r="4"/></g><g class="pt"><title>grid-side-t0p5-s10-xy
+Hex step (screen units): 23.22
+Linear overlap, peak (%): 10.87</title><circle class="hit" cx="269.257" cy="90.0992" r="8"/><circle class="s2" cx="269.257" cy="90.0992" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-none
+Hex step (screen units): 22.8
+Linear overlap, peak (%): 10.09</title><circle class="hit" cx="228.411" cy="167.475" r="8"/><circle class="s2" cx="228.411" cy="167.475" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-x
+Hex step (screen units): 22.96
+Linear overlap, peak (%): 10.35</title><circle class="hit" cx="244.524" cy="142.278" r="8"/><circle class="s2" cx="244.524" cy="142.278" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-y
+Hex step (screen units): 22.99
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="247.317" cy="133.648" r="8"/><circle class="s2" cx="247.317" cy="133.648" r="4"/></g><g class="pt"><title>grid-side-t0p5-s20-xy
+Hex step (screen units): 23.01
+Linear overlap, peak (%): 10.47</title><circle class="hit" cx="249.036" cy="130.077" r="8"/><circle class="s2" cx="249.036" cy="130.077" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-none
+Hex step (screen units): 23.21
+Linear overlap, peak (%): 10.31</title><circle class="hit" cx="268.361" cy="145.552" r="8"/><circle class="s2" cx="268.361" cy="145.552" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-x
+Hex step (screen units): 23.01
+Linear overlap, peak (%): 9.436</title><circle class="hit" cx="248.999" cy="232.749" r="8"/><circle class="s2" cx="248.999" cy="232.749" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-y
+Hex step (screen units): 23.01
+Linear overlap, peak (%): 9.907</title><circle class="hit" cx="248.945" cy="186.026" r="8"/><circle class="s2" cx="248.945" cy="186.026" r="4"/></g><g class="pt"><title>grid-side-t0p5-s40-xy
+Hex step (screen units): 23.25
+Linear overlap, peak (%): 9.842</title><circle class="hit" cx="272.245" cy="192.474" r="8"/><circle class="s2" cx="272.245" cy="192.474" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-none
+Hex step (screen units): 23.16
+Linear overlap, peak (%): 10.03</title><circle class="hit" cx="263.192" cy="174.32" r="8"/><circle class="s2" cx="263.192" cy="174.32" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-x
+Hex step (screen units): 23.16
+Linear overlap, peak (%): 10.37</title><circle class="hit" cx="264.058" cy="139.699" r="8"/><circle class="s2" cx="264.058" cy="139.699" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-y
+Hex step (screen units): 23.09
+Linear overlap, peak (%): 10.24</title><circle class="hit" cx="257.127" cy="152.794" r="8"/><circle class="s2" cx="257.127" cy="152.794" r="4"/></g><g class="pt"><title>grid-base-t0p5-s10-xy
+Hex step (screen units): 23.16
+Linear overlap, peak (%): 10.59</title><circle class="hit" cx="264.058" cy="118.371" r="8"/><circle class="s2" cx="264.058" cy="118.371" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-none
+Hex step (screen units): 22.92
+Linear overlap, peak (%): 10.46</title><circle class="hit" cx="240.442" cy="130.771" r="8"/><circle class="s2" cx="240.442" cy="130.771" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-x
+Hex step (screen units): 22.85
+Linear overlap, peak (%): 9.055</title><circle class="hit" cx="233.567" cy="270.544" r="8"/><circle class="s2" cx="233.567" cy="270.544" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-y
+Hex step (screen units): 22.9
+Linear overlap, peak (%): 10.05</title><circle class="hit" cx="238.293" cy="172.237" r="8"/><circle class="s2" cx="238.293" cy="172.237" r="4"/></g><g class="pt"><title>grid-base-t0p5-s20-xy
+Hex step (screen units): 23.04
+Linear overlap, peak (%): 9.733</title><circle class="hit" cx="251.829" cy="203.286" r="8"/><circle class="s2" cx="251.829" cy="203.286" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-none
+Hex step (screen units): 23.11
+Linear overlap, peak (%): 9.997</title><circle class="hit" cx="258.437" cy="177.098" r="8"/><circle class="s2" cx="258.437" cy="177.098" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-x
+Hex step (screen units): 23
+Linear overlap, peak (%): 9.523</title><circle class="hit" cx="248.081" cy="224.118" r="8"/><circle class="s2" cx="248.081" cy="224.118" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-y
+Hex step (screen units): 23.11
+Linear overlap, peak (%): 11.01</title><circle class="hit" cx="258.437" cy="76.9056" r="8"/><circle class="s2" cx="258.437" cy="76.9056" r="4"/></g><g class="pt"><title>grid-base-t0p5-s40-xy
+Hex step (screen units): 23.01
+Linear overlap, peak (%): 9.843</title><circle class="hit" cx="249.376" cy="192.374" r="8"/><circle class="s2" cx="249.376" cy="192.374" r="4"/></g><g class="pt"><title>grid-side-t1-s10-none
+Hex step (screen units): 21.95
+Linear overlap, peak (%): 9.983</title><circle class="hit" cx="145.433" cy="178.486" r="8"/><circle class="s3" cx="145.433" cy="178.486" r="4"/></g><g class="pt"><title>grid-side-t1-s10-x
+Hex step (screen units): 21.86
+Linear overlap, peak (%): 10.45</title><circle class="hit" cx="136.387" cy="132.259" r="8"/><circle class="s3" cx="136.387" cy="132.259" r="4"/></g><g class="pt"><title>grid-side-t1-s10-y
+Hex step (screen units): 21.95
+Linear overlap, peak (%): 10.44</title><circle class="hit" cx="145.433" cy="133.648" r="8"/><circle class="s3" cx="145.433" cy="133.648" r="4"/></g><g class="pt"><title>grid-side-t1-s10-xy
+Hex step (screen units): 22.09
+Linear overlap, peak (%): 11.49</title><circle class="hit" cx="158.592" cy="29.3888" r="8"/><circle class="s3" cx="158.592" cy="29.3888" r="4"/></g><g class="pt"><title>grid-side-t1-s20-none
+Hex step (screen units): 21.62
+Linear overlap, peak (%): 10.41</title><circle class="hit" cx="113.176" cy="135.632" r="8"/><circle class="s3" cx="113.176" cy="135.632" r="4"/></g><g class="pt"><title>grid-side-t1-s20-x
+Hex step (screen units): 21.55
+Linear overlap, peak (%): 10.78</title><circle class="hit" cx="105.896" cy="99.7216" r="8"/><circle class="s3" cx="105.896" cy="99.7216" r="4"/></g><g class="pt"><title>grid-side-t1-s20-y
+Hex step (screen units): 21.59
+Linear overlap, peak (%): 10.23</title><circle class="hit" cx="109.941" cy="154.182" r="8"/><circle class="s3" cx="109.941" cy="154.182" r="4"/></g><g class="pt"><title>grid-side-t1-s20-xy
+Hex step (screen units): 21.67
+Linear overlap, peak (%): 10.59</title><circle class="hit" cx="117.22" cy="117.974" r="8"/><circle class="s3" cx="117.22" cy="117.974" r="4"/></g><g class="pt"><title>grid-base-t1-s10-none
+Hex step (screen units): 21.82
+Linear overlap, peak (%): 10.68</title><circle class="hit" cx="132.686" cy="109.443" r="8"/><circle class="s3" cx="132.686" cy="109.443" r="4"/></g><g class="pt"><title>grid-base-t1-s10-x
+Hex step (screen units): 21.96
+Linear overlap, peak (%): 9.745</title><circle class="hit" cx="146.256" cy="202.096" r="8"/><circle class="s3" cx="146.256" cy="202.096" r="4"/></g><g class="pt"><title>grid-base-t1-s10-y
+Hex step (screen units): 21.95
+Linear overlap, peak (%): 10.26</title><circle class="hit" cx="145.433" cy="151.008" r="8"/><circle class="s3" cx="145.433" cy="151.008" r="4"/></g><g class="pt"><title>grid-base-t1-s10-xy
+Hex step (screen units): 21.97
+Linear overlap, peak (%): 10.16</title><circle class="hit" cx="147.079" cy="161.126" r="8"/><circle class="s3" cx="147.079" cy="161.126" r="4"/></g><g class="pt"><title>grid-base-t1-s20-none
+Hex step (screen units): 21.57
+Linear overlap, peak (%): 10.07</title><circle class="hit" cx="108.323" cy="170.154" r="8"/><circle class="s3" cx="108.323" cy="170.154" r="4"/></g><g class="pt"><title>grid-base-t1-s20-x
+Hex step (screen units): 21.71
+Linear overlap, peak (%): 10.41</title><circle class="hit" cx="121.264" cy="136.525" r="8"/><circle class="s3" cx="121.264" cy="136.525" r="4"/></g><g class="pt"><title>grid-base-t1-s20-y
+Hex step (screen units): 21.56
+Linear overlap, peak (%): 9.758</title><circle class="hit" cx="107.312" cy="200.806" r="8"/><circle class="s3" cx="107.312" cy="200.806" r="4"/></g><g class="pt"><title>grid-base-t1-s20-xy
+Hex step (screen units): 21.53
+Linear overlap, peak (%): 10.27</title><circle class="hit" cx="103.47" cy="150.512" r="8"/><circle class="s3" cx="103.47" cy="150.512" r="4"/></g></svg><figcaption>Spearman: -0.22. Transform changes the footprint, and with it the hex step.</figcaption></figure></div>
+<h3>Described, not predicted: which setting goes with the overlap</h3><p>Share of the variance of each score between the values of one setting, and the mean peak at each value.</p><div class="table-wrap"><table><tr><th>Setting</th><th>Linear peak</th><th>Linear mean</th><th>Forsch peak</th><th>Forsch mean</th><th class='left'>Mean Linear peak by value</th><th class='left'>Mean Forsch peak by value</th></tr>
+<tr><td>Shape</td><td>5%</td><td>6%</td><td>72%</td><td>75%</td><td class='left'>flat-base 10.06%, flat-side 10.24%</td><td class='left'>flat-base 15.79%, flat-side 14.50%</td></tr>
+<tr><td>Transform</td><td>10%</td><td>16%</td><td>0%</td><td>7%</td><td class='left'>0 10.03%, 0.5 10.13%, 1 10.36%</td><td class='left'>0 15.18%, 0.5 15.10%, 1 15.16%</td></tr>
+<tr><td>Smooth</td><td>11%</td><td>12%</td><td>0%</td><td>1%</td><td class='left'>10 10.29%, 20 10.14%, 40 9.95%</td><td class='left'>10 15.19%, 20 15.10%, 40 15.15%</td></tr>
+<tr><td>Shift</td><td>5%</td><td>4%</td><td>2%</td><td>1%</td><td class='left'>none 10.11%, x 10.07%, y 10.11%, xy 10.31%</td><td class='left'>none 15.07%, x 15.08%, y 15.11%, xy 15.32%</td></tr>
+</table></div><p>Spearman correlation of each score with the layout's properties, over the 64 layouts:</p><div class="table-wrap"><table><tr><th>Property</th><th>Linear peak</th><th>Linear mean</th><th>Forsch peak</th><th>Forsch mean</th><th>Range</th></tr>
+<tr><td>Direction error</td><td>+0.09</td><td>+0.05</td><td>+0.03</td><td>+0.16</td><td>29.59 to 32.17</td></tr>
+<tr><td>Pairs in contact</td><td>+0.02</td><td>+0.04</td><td>-0.01</td><td>-0.11</td><td>593 to 627</td></tr>
+<tr><td>Hex step</td><td>-0.22</td><td>-0.29</td><td>+0.06</td><td>+0.30</td><td>21.53 to 24.4</td></tr>
+<tr><td>Touching cell pairs</td><td>+0.22</td><td>+0.21</td><td>-0.01</td><td>+0.07</td><td>1184 to 1213</td></tr>
+<tr><td>Roughness</td><td>-0.22</td><td>-0.21</td><td>+0.01</td><td>-0.07</td><td>0.5925 to 1.079</td></tr>
+<tr><td>Shape IoU</td><td>+0.09</td><td>+0.07</td><td>+0.03</td><td>+0.13</td><td>0.5898 to 0.6511</td></tr>
+<tr><td>Location</td><td>-0.28</td><td>-0.35</td><td>+0.11</td><td>+0.31</td><td>2.785 to 3.23</td></tr>
+<tr><td>States split</td><td>+0.14</td><td>+0.12</td><td>+0.11</td><td>+0.14</td><td>5 to 15</td></tr>
+<tr><td>Area change, mean</td><td>-0.22</td><td>-0.29</td><td>+0.07</td><td>+0.30</td><td>1.123 to 1.153</td></tr>
+</table></div>
+<h3>Described, not predicted: what the assignment does not account for</h3><p>The Linear peak each layout would have if it followed from its direction error and its pairs in contact alone, at the rates of <code>../contact-test/</code> (+0.447 points per degree, +0.0111 per pair lost), starting from the NYU start with full-size hexagons (10.17%). The rest is what the grid adds.</p><div class="table-wrap"><table><tr><th></th><th>Linear peak (%)</th><th>Expected from the assignment (%)</th><th>Rest (points)</th></tr><tr><td>Mean over the 64 layouts</td><td>10.15</td><td>10.50</td><td>-0.35</td></tr><tr><td>Lowest to highest</td><td>9.05 to 11.49</td><td>9.84 to 11.22</td><td>-1.28 to +0.69</td></tr></table></div>
+<div class="table-wrap"><table><tr><th>Transform</th><th>Layouts</th><th>Hex step</th><th>Linear peak (%)</th><th>Expected (%)</th><th>Rest (points)</th></tr>
+<tr><td>0</td><td>24</td><td>24.26</td><td>10.03</td><td>10.83</td><td>-0.80</td></tr>
+<tr><td>0.5</td><td>24</td><td>23.05</td><td>10.13</td><td>10.27</td><td>-0.14</td></tr>
+<tr><td>1</td><td>16</td><td>21.77</td><td>10.36</td><td>10.36</td><td>+0.00</td></tr>
+</table></div>
+<h2>Limits</h2><ul><li>Part A has two starts, and one layout per variant.</li><li>Part B is Noise 0 only, and Smooth 40 with Transform 1 gave no layout.</li><li>In Part B the grid and the assignment change together; the last table separates them only as far as the rates of the contact test hold on other grids.</li><li>The overlap is a raster estimate, so changes of a few hundredths of a point are within its precision.</li></ul>
+<p class='muted'>Checks: direction error of make_grid_layouts.cjs and dir_mean of evaluate_layouts.py differ by at most 0.0e+00 degrees; pairs in contact and pairs_kept differ in 0 layouts.</p>
+</div></body></html>

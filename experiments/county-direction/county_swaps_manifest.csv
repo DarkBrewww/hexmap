@@ -1,0 +1,107 @@
+id,start,start_label,arm,seed,swaps,direction_error,reversed_pairs,pairs_kept,movement,changed_counties
+generator-default-start,generator-default,generator,start,0,0,25.2286,35,6170,10.17455,0
+generator-default-lower-s1-k75,generator-default,generator,lower,1,75,24.6155,79,6151,10.17551,146
+generator-default-lower-s1-k150,generator-default,generator,lower,1,150,24.3465,111,6124,10.17652,266
+generator-default-lower-s1-k236,generator-default,generator,lower,1,236,24.1654,138,6093,10.17844,388
+generator-default-lower-s2-k75,generator-default,generator,lower,2,75,24.6151,75,6158,10.17548,144
+generator-default-lower-s2-k150,generator-default,generator,lower,2,150,24.3433,113,6121,10.17628,266
+generator-default-lower-s2-k239,generator-default,generator,lower,2,239,24.1566,141,6099,10.17832,389
+generator-default-lower-s3-k75,generator-default,generator,lower,3,75,24.6171,77,6157,10.17554,144
+generator-default-lower-s3-k150,generator-default,generator,lower,3,150,24.3452,111,6125,10.17621,264
+generator-default-lower-s3-k245,generator-default,generator,lower,3,245,24.1576,142,6098,10.17819,393
+generator-default-raise-s1-k75,generator-default,generator,raise,1,75,29.4846,136,5795,10.17690,150
+generator-default-raise-s1-k150,generator-default,generator,raise,1,150,33.2943,239,5483,10.18021,300
+generator-default-raise-s1-k300,generator-default,generator,raise,1,300,39.9186,495,4915,10.18368,600
+generator-default-raise-s1-k600,generator-default,generator,raise,1,600,50.2730,1024,4014,10.19896,1150
+generator-default-raise-s2-k75,generator-default,generator,raise,2,75,29.4849,139,5795,10.17726,150
+generator-default-raise-s2-k150,generator-default,generator,raise,2,150,33.2966,235,5483,10.18002,300
+generator-default-raise-s2-k300,generator-default,generator,raise,2,300,39.9246,501,4912,10.18374,600
+generator-default-raise-s2-k600,generator-default,generator,raise,2,600,50.2738,1028,4018,10.19905,1146
+generator-default-raise-s3-k75,generator-default,generator,raise,3,75,29.4861,138,5796,10.17687,150
+generator-default-raise-s3-k150,generator-default,generator,raise,3,150,33.2967,239,5486,10.18024,300
+generator-default-raise-s3-k300,generator-default,generator,raise,3,300,39.9235,493,4915,10.18368,600
+generator-default-raise-s3-k600,generator-default,generator,raise,3,600,50.2725,1026,4016,10.19901,1148
+generator-default-random-s1-k75,generator-default,generator,random,1,75,27.1129,126,5937,10.17718,148
+generator-default-random-s1-k150,generator-default,generator,random,1,150,29.0006,229,5699,10.17996,286
+generator-default-random-s1-k300,generator-default,generator,random,1,300,32.3419,406,5285,10.18482,548
+generator-default-random-s1-k600,generator-default,generator,random,1,600,37.9616,722,4600,10.19443,1005
+generator-default-random-s2-k75,generator-default,generator,random,2,75,27.1517,139,5942,10.17719,146
+generator-default-random-s2-k150,generator-default,generator,random,2,150,28.9037,231,5713,10.17901,282
+generator-default-random-s2-k300,generator-default,generator,random,2,300,32.1317,401,5322,10.18405,522
+generator-default-random-s2-k600,generator-default,generator,random,2,600,37.3248,667,4676,10.19285,951
+generator-default-random-s3-k75,generator-default,generator,random,3,75,27.1378,130,5926,10.17684,146
+generator-default-random-s3-k150,generator-default,generator,random,3,150,29.0993,226,5699,10.18025,286
+generator-default-random-s3-k300,generator-default,generator,random,3,300,32.4596,398,5260,10.18591,550
+generator-default-random-s3-k600,generator-default,generator,random,3,600,37.7874,700,4615,10.19623,968
+meulemans-states-p5-d5-s1-start,meulemans-states-p5-d5-s1,state walls,start,0,0,27.8185,125,6009,4.63815,0
+meulemans-states-p5-d5-s1-lower-s1-k75,meulemans-states-p5-d5-s1,state walls,lower,1,75,26.9334,136,6045,4.63993,136
+meulemans-states-p5-d5-s1-lower-s1-k150,meulemans-states-p5-d5-s1,state walls,lower,1,150,26.3835,153,6042,4.64011,252
+meulemans-states-p5-d5-s1-lower-s1-k300,meulemans-states-p5-d5-s1,state walls,lower,1,300,25.7079,192,6035,4.64450,451
+meulemans-states-p5-d5-s1-lower-s1-k395,meulemans-states-p5-d5-s1,state walls,lower,1,395,25.4417,205,6031,4.64504,556
+meulemans-states-p5-d5-s1-lower-s2-k75,meulemans-states-p5-d5-s1,state walls,lower,2,75,26.9324,135,6044,4.63928,137
+meulemans-states-p5-d5-s1-lower-s2-k150,meulemans-states-p5-d5-s1,state walls,lower,2,150,26.3696,150,6044,4.64042,250
+meulemans-states-p5-d5-s1-lower-s2-k300,meulemans-states-p5-d5-s1,state walls,lower,2,300,25.7000,190,6043,4.64587,447
+meulemans-states-p5-d5-s1-lower-s2-k405,meulemans-states-p5-d5-s1,state walls,lower,2,405,25.3776,210,6042,4.64756,556
+meulemans-states-p5-d5-s1-lower-s3-k75,meulemans-states-p5-d5-s1,state walls,lower,3,75,26.9326,138,6044,4.63907,137
+meulemans-states-p5-d5-s1-lower-s3-k150,meulemans-states-p5-d5-s1,state walls,lower,3,150,26.3726,149,6051,4.64026,250
+meulemans-states-p5-d5-s1-lower-s3-k300,meulemans-states-p5-d5-s1,state walls,lower,3,300,25.6987,189,6037,4.64674,447
+meulemans-states-p5-d5-s1-lower-s3-k399,meulemans-states-p5-d5-s1,state walls,lower,3,399,25.4146,203,6037,4.64768,550
+meulemans-states-p5-d5-s1-raise-s1-k75,meulemans-states-p5-d5-s1,state walls,raise,1,75,31.9918,229,5648,4.64452,150
+meulemans-states-p5-d5-s1-raise-s1-k150,meulemans-states-p5-d5-s1,state walls,raise,1,150,35.7125,338,5343,4.65005,300
+meulemans-states-p5-d5-s1-raise-s1-k300,meulemans-states-p5-d5-s1,state walls,raise,1,300,42.1298,616,4803,4.65964,596
+meulemans-states-p5-d5-s1-raise-s1-k600,meulemans-states-p5-d5-s1,state walls,raise,1,600,52.0926,1154,3873,4.68060,1135
+meulemans-states-p5-d5-s1-raise-s2-k75,meulemans-states-p5-d5-s1,state walls,raise,2,75,31.9913,231,5649,4.64457,150
+meulemans-states-p5-d5-s1-raise-s2-k150,meulemans-states-p5-d5-s1,state walls,raise,2,150,35.7119,340,5342,4.64997,300
+meulemans-states-p5-d5-s1-raise-s2-k300,meulemans-states-p5-d5-s1,state walls,raise,2,300,42.1080,612,4791,4.66017,596
+meulemans-states-p5-d5-s1-raise-s2-k600,meulemans-states-p5-d5-s1,state walls,raise,2,600,52.0777,1150,3869,4.68108,1137
+meulemans-states-p5-d5-s1-raise-s3-k75,meulemans-states-p5-d5-s1,state walls,raise,3,75,31.9931,228,5653,4.64460,150
+meulemans-states-p5-d5-s1-raise-s3-k150,meulemans-states-p5-d5-s1,state walls,raise,3,150,35.7148,338,5346,4.64994,300
+meulemans-states-p5-d5-s1-raise-s3-k300,meulemans-states-p5-d5-s1,state walls,raise,3,300,42.1073,608,4802,4.65965,597
+meulemans-states-p5-d5-s1-raise-s3-k600,meulemans-states-p5-d5-s1,state walls,raise,3,600,52.0723,1154,3871,4.68057,1137
+meulemans-states-p5-d5-s1-random-s1-k75,meulemans-states-p5-d5-s1,state walls,random,1,75,29.6912,235,5763,4.64234,148
+meulemans-states-p5-d5-s1-random-s1-k150,meulemans-states-p5-d5-s1,state walls,random,1,150,31.3035,333,5540,4.64641,288
+meulemans-states-p5-d5-s1-random-s1-k300,meulemans-states-p5-d5-s1,state walls,random,1,300,34.4388,535,5153,4.65507,545
+meulemans-states-p5-d5-s1-random-s1-k600,meulemans-states-p5-d5-s1,state walls,random,1,600,40.1501,837,4487,4.67353,995
+meulemans-states-p5-d5-s1-random-s2-k75,meulemans-states-p5-d5-s1,state walls,random,2,75,29.4911,228,5790,4.64203,144
+meulemans-states-p5-d5-s1-random-s2-k150,meulemans-states-p5-d5-s1,state walls,random,2,150,31.1600,314,5600,4.64814,275
+meulemans-states-p5-d5-s1-random-s2-k300,meulemans-states-p5-d5-s1,state walls,random,2,300,34.1313,469,5237,4.65579,501
+meulemans-states-p5-d5-s1-random-s2-k600,meulemans-states-p5-d5-s1,state walls,random,2,600,39.4995,772,4593,4.66912,923
+meulemans-states-p5-d5-s1-random-s3-k75,meulemans-states-p5-d5-s1,state walls,random,3,75,29.6505,227,5775,4.64208,150
+meulemans-states-p5-d5-s1-random-s3-k150,meulemans-states-p5-d5-s1,state walls,random,3,150,31.4630,322,5559,4.64601,294
+meulemans-states-p5-d5-s1-random-s3-k300,meulemans-states-p5-d5-s1,state walls,random,3,300,34.8626,510,5158,4.65393,554
+meulemans-states-p5-d5-s1-random-s3-k600,meulemans-states-p5-d5-s1,state walls,random,3,600,40.0236,813,4529,4.67022,989
+meulemans-nostates-p5-d5-s1-start,meulemans-nostates-p5-d5-s1,no walls,start,0,0,25.5521,17,6058,5.09945,0
+meulemans-nostates-p5-d5-s1-lower-s1-k75,meulemans-nostates-p5-d5-s1,no walls,lower,1,75,24.8554,54,6042,5.10073,136
+meulemans-nostates-p5-d5-s1-lower-s1-k150,meulemans-nostates-p5-d5-s1,no walls,lower,1,150,24.4895,91,6034,5.10450,252
+meulemans-nostates-p5-d5-s1-lower-s1-k300,meulemans-nostates-p5-d5-s1,no walls,lower,1,300,24.1057,137,6008,5.10944,442
+meulemans-nostates-p5-d5-s1-lower-s1-k304,meulemans-nostates-p5-d5-s1,no walls,lower,1,304,24.0834,137,6010,5.10977,445
+meulemans-nostates-p5-d5-s1-lower-s2-k75,meulemans-nostates-p5-d5-s1,no walls,lower,2,75,24.8642,54,6047,5.10071,140
+meulemans-nostates-p5-d5-s1-lower-s2-k150,meulemans-nostates-p5-d5-s1,no walls,lower,2,150,24.4946,89,6045,5.10433,256
+meulemans-nostates-p5-d5-s1-lower-s2-k279,meulemans-nostates-p5-d5-s1,no walls,lower,2,279,24.2025,138,5998,5.10949,431
+meulemans-nostates-p5-d5-s1-lower-s3-k75,meulemans-nostates-p5-d5-s1,no walls,lower,3,75,24.8555,55,6044,5.10128,139
+meulemans-nostates-p5-d5-s1-lower-s3-k150,meulemans-nostates-p5-d5-s1,no walls,lower,3,150,24.4851,93,6048,5.10397,258
+meulemans-nostates-p5-d5-s1-lower-s3-k284,meulemans-nostates-p5-d5-s1,no walls,lower,3,284,24.1607,134,6005,5.11060,433
+meulemans-nostates-p5-d5-s1-raise-s1-k75,meulemans-nostates-p5-d5-s1,no walls,raise,1,75,29.8095,110,5695,5.10479,150
+meulemans-nostates-p5-d5-s1-raise-s1-k150,meulemans-nostates-p5-d5-s1,no walls,raise,1,150,33.5138,217,5401,5.10993,300
+meulemans-nostates-p5-d5-s1-raise-s1-k300,meulemans-nostates-p5-d5-s1,no walls,raise,1,300,40.0389,464,4846,5.12013,600
+meulemans-nostates-p5-d5-s1-raise-s1-k600,meulemans-nostates-p5-d5-s1,no walls,raise,1,600,50.1508,983,3932,5.14236,1148
+meulemans-nostates-p5-d5-s1-raise-s2-k75,meulemans-nostates-p5-d5-s1,no walls,raise,2,75,29.8084,111,5694,5.10456,150
+meulemans-nostates-p5-d5-s1-raise-s2-k150,meulemans-nostates-p5-d5-s1,no walls,raise,2,150,33.5159,216,5403,5.10955,300
+meulemans-nostates-p5-d5-s1-raise-s2-k300,meulemans-nostates-p5-d5-s1,no walls,raise,2,300,40.0435,458,4843,5.12007,600
+meulemans-nostates-p5-d5-s1-raise-s2-k600,meulemans-nostates-p5-d5-s1,no walls,raise,2,600,50.1446,983,3938,5.14189,1150
+meulemans-nostates-p5-d5-s1-raise-s3-k75,meulemans-nostates-p5-d5-s1,no walls,raise,3,75,29.8100,110,5695,5.10460,150
+meulemans-nostates-p5-d5-s1-raise-s3-k150,meulemans-nostates-p5-d5-s1,no walls,raise,3,150,33.5181,217,5402,5.10945,300
+meulemans-nostates-p5-d5-s1-raise-s3-k300,meulemans-nostates-p5-d5-s1,no walls,raise,3,300,40.0443,462,4845,5.12009,600
+meulemans-nostates-p5-d5-s1-raise-s3-k600,meulemans-nostates-p5-d5-s1,no walls,raise,3,600,50.1449,982,3941,5.14151,1151
+meulemans-nostates-p5-d5-s1-random-s1-k75,meulemans-nostates-p5-d5-s1,no walls,random,1,75,27.5212,117,5834,5.10366,149
+meulemans-nostates-p5-d5-s1-random-s1-k150,meulemans-nostates-p5-d5-s1,no walls,random,1,150,29.1435,206,5634,5.10737,291
+meulemans-nostates-p5-d5-s1-random-s1-k300,meulemans-nostates-p5-d5-s1,no walls,random,1,300,32.4985,389,5247,5.11560,547
+meulemans-nostates-p5-d5-s1-random-s1-k600,meulemans-nostates-p5-d5-s1,no walls,random,1,600,37.6328,691,4598,5.13217,990
+meulemans-nostates-p5-d5-s1-random-s2-k75,meulemans-nostates-p5-d5-s1,no walls,random,2,75,27.2577,118,5848,5.10315,145
+meulemans-nostates-p5-d5-s1-random-s2-k150,meulemans-nostates-p5-d5-s1,no walls,random,2,150,28.8744,208,5644,5.10696,276
+meulemans-nostates-p5-d5-s1-random-s2-k300,meulemans-nostates-p5-d5-s1,no walls,random,2,300,31.9159,380,5301,5.11507,518
+meulemans-nostates-p5-d5-s1-random-s2-k600,meulemans-nostates-p5-d5-s1,no walls,random,2,600,37.2842,660,4655,5.13161,942
+meulemans-nostates-p5-d5-s1-random-s3-k75,meulemans-nostates-p5-d5-s1,no walls,random,3,75,27.4347,119,5820,5.10451,147
+meulemans-nostates-p5-d5-s1-random-s3-k150,meulemans-nostates-p5-d5-s1,no walls,random,3,150,29.1675,211,5616,5.10934,290
+meulemans-nostates-p5-d5-s1-random-s3-k300,meulemans-nostates-p5-d5-s1,no walls,random,3,300,32.3239,375,5195,5.12131,544
+meulemans-nostates-p5-d5-s1-random-s3-k600,meulemans-nostates-p5-d5-s1,no walls,random,3,600,37.6559,689,4586,5.13864,966

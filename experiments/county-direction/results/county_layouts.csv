@@ -1,0 +1,12 @@
+id,source,direction,reversed,pairs_kept,linear_peak,linear_mean,forsch_peak,forsch_mean
+county-n0-t0,"generator, Noise 0, Transform 0",25.555,0,6070,8.864,5.6102,11.119,7.2602
+county-n0-t0p5,"generator, Noise 0, Transform 0.5",25.242,12,6085,8.629,5.4675,10.689,6.9565
+county-n0-t1,"generator, Noise 0, Transform 1",25.229,35,6170,8.938,5.63,10.916,7.0071
+county-n0p2-t0,"generator, Noise 0.2, Transform 0",28.126,153,5792,10.18,6.3909,12.219,7.8357
+county-n0p2-t0p5,"generator, Noise 0.2, Transform 0.5",27.802,146,5824,10.073,6.3326,12.021,7.6434
+county-n0p2-t1,"generator, Noise 0.2, Transform 1",27.45,133,5899,9.907,6.2306,11.674,7.3718
+county-n0p4-t0,"generator, Noise 0.4, Transform 0",39.73,774,4530,18.656,11.398,19.876,11.717
+county-n0p4-t0p5,"generator, Noise 0.4, Transform 0.5",36.801,647,4859,16.179,9.8943,17.518,10.38
+county-n0p4-t1,"generator, Noise 0.4, Transform 1",35.08,561,5058,14.576,8.9999,15.828,9.4349
+meulemans-states-p5-d5-s1,"Meulemans, state walls",27.819,125,6009,10.016,6.3675,11.129,6.9118
+meulemans-nostates-p5-d5-s1,"Meulemans, no walls",25.552,17,6058,8.847,5.6266,10.16,6.3696

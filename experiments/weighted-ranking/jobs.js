@@ -104,6 +104,30 @@
     return {statesSplit: split.sort()};
   }
 
+  // What the ranking score divides each term by. The values come from the map alone, so they are
+  // the same for every layout of it, on any grid.
+  //   originalMovement  mean distance between two regions, in reference steps: about how far a
+  //                     random assignment moves a region
+  //   adjacency         1, every neighbour lost: a random assignment loses nearly all of them
+  //   angle             a quarter turn, the mean direction error of a random assignment
+  //   statesSplit       the number of states with two or more regions, the states that can split
+  const mapReferences = new WeakMap();
+  function scoreReference(regions, referenceStep) {
+    let map = mapReferences.get(regions);
+    if (!map) {
+      let total = 0;
+      for (let i = 1; i < regions.length; i++) for (let j = 0; j < i; j++) total += Math.hypot(regions[i].center[0] - regions[j].center[0], regions[i].center[1] - regions[j].center[1]);
+      const sizes = new Map();
+      for (const region of regions) {
+        if (region.state === undefined || region.state === null || region.state === '') continue;
+        sizes.set(String(region.state), (sizes.get(String(region.state)) || 0) + 1);
+      }
+      map = {meanDistance: regions.length > 1 ? total / (regions.length * (regions.length - 1) / 2) : 0, splittable: [...sizes.values()].filter(size => size > 1).length};
+      mapReferences.set(regions, map);
+    }
+    return {originalMovement: map.meanDistance / referenceStep, adjacency: 1, angle: Math.PI / 2, statesSplit: map.splittable};
+  }
+
   function fixedInput(data) {
     const target = data.nyuTarget;
     if (!target || !Array.isArray(target.cells) || target.cells.length !== data.regions.length) fail('FIXED_TARGET', 'The NYU target must contain one cell for every district. Rebuild the input snapshot.');
@@ -142,6 +166,7 @@
       mode: parameters.mode, baseline, parameters, cells, grid: target.grid, step: target.step, radius: target.radius, referenceStep,
       boundary: null, transformedCenters: transformed, metrics: evaluation.metrics, perRegion: evaluation.perRegion,
       stateMetrics: stateStructure(data.regions, cells),
+      scoreReference: scoreReference(data.regions, referenceStep),
       diagnostics: {
         ...evaluation.diagnostics, ...displacementSummary(cells, data.regions, referenceStep), validity,
         fullCoverage: cells.length, uniqueCells: new Set(cells.map(key)).size,
@@ -193,6 +218,7 @@
       boundary: raw.boundary, transformedCenters: full.transformed,
       metrics: evaluation.metrics, perRegion: evaluation.perRegion,
       stateMetrics: stateStructure(data.regions, full.cells),
+      scoreReference: scoreReference(data.regions, referenceStep),
       diagnostics: {...raw.diagnostics, ...evaluation.diagnostics, fullCoverage: full.cells.length, uniqueCells: new Set(full.cells.map(key)).size, insets: full.insetDetails,
         ...displacementSummary(full.cells, data.regions, referenceStep)},
       signature
@@ -211,5 +237,5 @@
     }
     return result;
   }
-  return {runOne, combinations, originalNyu, stateStructure};
+  return {runOne, combinations, originalNyu, stateStructure, scoreReference};
 });

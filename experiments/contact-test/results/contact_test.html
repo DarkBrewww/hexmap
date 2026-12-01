@@ -1,0 +1,679 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Contact test</title><style>
+.viz-root { color-scheme: light; --surface-1: #fcfcfb; --surface-2: #f3f2ef; --text-primary: #0b0b0b;
+  --text-secondary: #52514e; --text-muted: #77756f; --grid: #e4e3df; --axis: #b9b7b0;
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark; --surface-1: #1a1a19;
+    --surface-2: #232321; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a988f;
+    --grid: #2e2e2b; --axis: #55534d; --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+}
+:root[data-theme="dark"] .viz-root { color-scheme: dark; --surface-1: #1a1a19; --surface-2: #232321;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9a988f; --grid: #2e2e2b;
+  --axis: #55534d; --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; }
+body { margin: 0; background: var(--surface-1); }
+.viz-root { background: var(--surface-1); color: var(--text-primary);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 32px 0 8px; }
+p, li { color: var(--text-secondary); } .muted { color: var(--text-muted); font-size: 12px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; margin: 8px 0; }
+th, td { padding: 4px 10px; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child, td:first-child { text-align: left; } th { color: var(--text-secondary); font-weight: 600; }
+.figs { display: flex; flex-wrap: wrap; gap: 16px; }
+figure { margin: 0; flex: 1 1 300px; max-width: 470px; } figcaption { color: var(--text-secondary); font-size: 13px; }
+svg { max-width: 100%; height: auto; overflow: visible; display: block; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+svg text { fill: var(--text-secondary); font-size: 11px; } svg .title { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+svg .grid { stroke: var(--grid); stroke-width: 1; } svg .axis { stroke: var(--axis); stroke-width: 1; }
+svg .zero { stroke: var(--axis); stroke-width: 1.5; }
+svg .s1 { fill: var(--series-1); stroke: var(--surface-1); stroke-width: 2; }
+svg .s2 { fill: var(--series-2); stroke: var(--surface-1); stroke-width: 2; }
+svg .s3 { fill: var(--series-3); stroke: var(--surface-1); stroke-width: 2; }
+svg .hit { fill: transparent; stroke: none; } svg g.pt:hover circle:not(.hit) { stroke: var(--text-primary); }
+.legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin-right: 6px; vertical-align: -1px; background: var(--c); }
+@media (max-width: 600px) { table { font-size: 12px; } th, td { padding: 4px 6px; } }
+
+svg .s1h { fill: var(--surface-1); stroke: var(--series-1); stroke-width: 2; }
+svg .l1, svg .l2, svg .l3 { fill: none; stroke-width: 2; } svg .l1 { stroke: var(--series-1); }
+svg .l2 { stroke: var(--series-2); } svg .l3 { stroke: var(--series-3); } svg .dash { stroke-dasharray: 5 4; }
+svg .fit { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.legend span.hollow::before { background: transparent; border: 2px solid var(--c); width: 6px; height: 6px; }
+td.neg { color: var(--series-1); } td.pos { color: var(--series-2); }
+.figs.three figure { flex: 1 1 280px; max-width: 320px; } .figs.two figure { flex: 1 1 420px; max-width: 480px; }
+table.arms td:nth-child(2), table.arms th:nth-child(2) { text-align: left; white-space: nowrap; }
+
+svg .s2h { fill: var(--surface-1); stroke: var(--series-2); stroke-width: 2; }
+td.yes { color: var(--series-3); font-weight: 600; } td.no { color: var(--series-2); font-weight: 600; }
+td.left, th.left { text-align: left; }
+</style></head><body><div class='viz-root'>
+<h1>Contact test: neighbour contact against direction error</h1><p>Is losing neighbour contact a cause of morph overlap of its own? Two arms change the number of map-neighbour pairs whose cells touch while mean direction error stays put; two arms change direction error while that number stays put. 138 layouts from three starts on the Fixed NYU grid.</p>
+<h2>The predictions</h2><p>Written in README.md before the morph scores of these layouts were seen.</p><div class="table-wrap"><table><tr><th>Prediction</th><th>Held</th><th class='left'>Observed</th></tr>
+<tr><td>1. Raise direction error: Linear peak higher from each start</td><td class='yes'>yes</td><td class='left'>+5.64, +5.60, +6.28 points</td></tr>
+<tr><td>2. Fewer contacts: Linear peak higher from each start</td><td class='yes'>yes</td><td class='left'>+4.60, +2.89, +1.34 points</td></tr>
+<tr><td>3. Sizes within half and twice the joint fit: 0.17 to 0.69 points per degree, 0.0095 to 0.0378 per pair lost</td><td class='yes'>yes</td><td class='left'>0.49 per degree over the raise arm, 0.0124 per pair lost over the fewer-contacts arm</td></tr>
+<tr><td>4. Helping arms: both lower the Linear peak from the bad start; neither moves it by more than 0.5 points from the good start</td><td class='yes'>yes</td><td class='left'>bad start: lower direction -1.07, more contacts -2.31; good start: -0.09, +0.43</td></tr>
+<tr><td>5. Together: in one fit over all layouts, both coefficients are positive</td><td class='yes'>yes</td><td class='left'>+0.447 per degree and +0.0111 per pair lost (R squared 0.911)</td></tr>
+</table></div><p>What would have counted against contact as a cause of its own (the fewer-contacts arm raising the Linear peak by less than 1 point): this did not happen.</p>
+<h2>What each arm did, and what followed</h2><p>The last layout of each run, mean of the three seeds. The three readings predict the Linear peak change from the measured changes with the rates of <code>../swap-test/</code>: 0.47 points per degree if only direction error matters, 0.060 per pair lost if only contact matters, and 0.35 with 0.019 if both do.</p>
+<div class="table-wrap"><table class='arms'><tr><th>Start</th><th>Arm</th><th>Swaps</th><th>Direction error (deg)</th><th>Pairs that lost contact</th><th>Linear peak (points)</th><th>If only direction</th><th>If only contact</th><th>If both</th><th>Linear mean</th><th>Forsch peak</th><th>Forsch mean</th></tr>
+<tr><td>good</td><td>start</td><td>0</td><td>30.2</td><td>616 in contact</td><td>8.92%</td><td></td><td></td><td></td><td>5.32%</td><td>12.53%</td><td>8.17%</td></tr>
+<tr><td></td><td>Fewer contacts</td><td>80</td><td>+0.22</td><td>+216</td><td><b>+4.60</b></td><td>+0.10</td><td>+12.93</td><td>+4.15</td><td>+3.52</td><td>+3.47</td><td>+2.01</td></tr>
+<tr><td></td><td>More contacts</td><td>30/31/33</td><td>+0.24</td><td>-43</td><td><b>+0.43</b></td><td>+0.11</td><td>-2.56</td><td>-0.72</td><td>+0.26</td><td>+0.97</td><td>+0.44</td></tr>
+<tr><td></td><td>Raise direction</td><td>80</td><td>+11.74</td><td>+0</td><td><b>+5.64</b></td><td>+5.50</td><td>+0.00</td><td>+4.06</td><td>+3.43</td><td>+5.23</td><td>+2.50</td></tr>
+<tr><td></td><td>Lower direction</td><td>19</td><td>-0.71</td><td>+0</td><td><b>-0.09</b></td><td>-0.33</td><td>+0.00</td><td>-0.25</td><td>+0.09</td><td>+0.12</td><td>+0.13</td></tr>
+<tr><td>medium</td><td>start</td><td>0</td><td>35.0</td><td>564 in contact</td><td>11.54%</td><td></td><td></td><td></td><td>6.77%</td><td>14.55%</td><td>9.05%</td></tr>
+<tr><td></td><td>Fewer contacts</td><td>80</td><td>+0.22</td><td>+221</td><td><b>+2.89</b></td><td>+0.10</td><td>+13.25</td><td>+4.26</td><td>+2.87</td><td>+2.76</td><td>+2.01</td></tr>
+<tr><td></td><td>More contacts</td><td>54</td><td>+0.21</td><td>-76</td><td><b>-0.14</b></td><td>+0.10</td><td>-4.56</td><td>-1.36</td><td>-0.02</td><td>+0.48</td><td>+0.23</td></tr>
+<tr><td></td><td>Raise direction</td><td>80</td><td>+12.22</td><td>+0</td><td><b>+5.60</b></td><td>+5.73</td><td>+0.00</td><td>+4.22</td><td>+3.62</td><td>+5.58</td><td>+2.90</td></tr>
+<tr><td></td><td>Lower direction</td><td>53/54</td><td>-2.48</td><td>+0</td><td><b>-0.56</b></td><td>-1.16</td><td>+0.00</td><td>-0.86</td><td>-0.14</td><td>-0.47</td><td>-0.16</td></tr>
+<tr><td>bad</td><td>start</td><td>0</td><td>44.9</td><td>496 in contact</td><td>17.28%</td><td></td><td></td><td></td><td>10.36%</td><td>19.81%</td><td>11.80%</td></tr>
+<tr><td></td><td>Fewer contacts</td><td>80</td><td>+0.20</td><td>+232</td><td><b>+1.34</b></td><td>+0.09</td><td>+13.91</td><td>+4.46</td><td>+2.09</td><td>+0.59</td><td>+1.25</td></tr>
+<tr><td></td><td>More contacts</td><td>80</td><td>+0.06</td><td>-121</td><td><b>-2.31</b></td><td>+0.03</td><td>-7.26</td><td>-2.27</td><td>-1.34</td><td>-2.25</td><td>-1.06</td></tr>
+<tr><td></td><td>Raise direction</td><td>80</td><td>+12.70</td><td>+0</td><td><b>+6.28</b></td><td>+5.95</td><td>+0.00</td><td>+4.39</td><td>+3.83</td><td>+5.75</td><td>+2.68</td></tr>
+<tr><td></td><td>Lower direction</td><td>80</td><td>-5.17</td><td>+0</td><td><b>-1.07</b></td><td>-2.42</td><td>+0.00</td><td>-1.79</td><td>-0.54</td><td>-1.24</td><td>-0.55</td></tr>
+</table></div>
+<h2>Overlap by number of swaps</h2><p>Mean of the three seeds; hover for the seeds. Orange arms change the contacts, blue arms change direction error. Filled marks and solid lines make the layout worse on that measure; hollow marks and dashed lines make it better.</p><div class="legend"><span style="--c: var(--series-2)">Fewer contacts</span><span class="hollow" style="--c: var(--series-2)">More contacts</span><span style="--c: var(--series-1)">Raise direction</span><span class="hollow" style="--c: var(--series-1)">Lower direction</span></div>
+<div class="figs three">
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Good: Linear overlap, peak (%)"><text class="title" x="44" y="14">Good: Linear overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">5</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">25</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,182.358 67,172.291 90,166.989 136,155.776 228,138.208"/><g class="pt"><title>Fewer contacts
+0 swaps: 8.92% (seeds 8.92)</title><circle class="hit" cx="44" cy="182.358" r="9"/><circle class="s2" cx="44" cy="182.358" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 9.97% (seeds 9.64, 10.09, 10.18)</title><circle class="hit" cx="67" cy="172.291" r="9"/><circle class="s2" cx="67" cy="172.291" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 10.52% (seeds 10.36, 10.46, 10.75)</title><circle class="hit" cx="90" cy="166.989" r="9"/><circle class="s2" cx="90" cy="166.989" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 11.69% (seeds 11.85, 11.60, 11.62)</title><circle class="hit" cx="136" cy="155.776" r="9"/><circle class="s2" cx="136" cy="155.776" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 13.52% (seeds 13.43, 13.61, 13.52)</title><circle class="hit" cx="228" cy="138.208" r="9"/><circle class="s2" cx="228" cy="138.208" r="4"/></g><polyline class="l2 dash" points="44,182.358 67,182.931 90,180.931 115.3,178.227"/><g class="pt"><title>More contacts
+0 swaps: 8.92% (seeds 8.92)</title><circle class="hit" cx="44" cy="182.358" r="9"/><circle class="s2h" cx="44" cy="182.358" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 8.86% (seeds 8.85, 8.84, 8.90)</title><circle class="hit" cx="67" cy="182.931" r="9"/><circle class="s2h" cx="67" cy="182.931" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 9.07% (seeds 9.08, 9.08, 9.05)</title><circle class="hit" cx="90" cy="180.931" r="9"/><circle class="s2h" cx="90" cy="180.931" r="4"/></g><g class="pt"><title>More contacts
+31 swaps: 9.35% (seeds 9.39, 9.25, 9.41)</title><circle class="hit" cx="115.3" cy="178.227" r="9"/><circle class="s2h" cx="115.3" cy="178.227" r="4"/></g><polyline class="l1" points="44,182.358 67,170.957 90,162.646 136,151.517 228,128.186"/><g class="pt"><title>Raise direction
+0 swaps: 8.92% (seeds 8.92)</title><circle class="hit" cx="44" cy="182.358" r="9"/><circle class="s1" cx="44" cy="182.358" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 10.11% (seeds 10.35, 9.77, 10.21)</title><circle class="hit" cx="67" cy="170.957" r="9"/><circle class="s1" cx="67" cy="170.957" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 10.97% (seeds 11.00, 11.00, 10.92)</title><circle class="hit" cx="90" cy="162.646" r="9"/><circle class="s1" cx="90" cy="162.646" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 12.13% (seeds 12.30, 11.96, 12.14)</title><circle class="hit" cx="136" cy="151.517" r="9"/><circle class="s1" cx="136" cy="151.517" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 14.56% (seeds 14.40, 14.60, 14.69)</title><circle class="hit" cx="228" cy="128.186" r="9"/><circle class="s1" cx="228" cy="128.186" r="4"/></g><polyline class="l1 dash" points="44,182.358 67,183.955 87.7,183.242"/><g class="pt"><title>Lower direction
+0 swaps: 8.92% (seeds 8.92)</title><circle class="hit" cx="44" cy="182.358" r="9"/><circle class="s1h" cx="44" cy="182.358" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 8.75% (seeds 8.84, 8.71, 8.72)</title><circle class="hit" cx="67" cy="183.955" r="9"/><circle class="s1h" cx="67" cy="183.955" r="4"/></g><g class="pt"><title>Lower direction
+19 swaps: 8.83% (seeds 8.83, 8.83, 8.83)</title><circle class="hit" cx="87.7" cy="183.242" r="9"/><circle class="s1h" cx="87.7" cy="183.242" r="4"/></g><text x="234" y="132.186">Raise direction</text><text x="234" y="144.186">Fewer contacts</text><text x="234" y="182.227">More contacts</text><text x="234" y="194.227">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Medium: Linear overlap, peak (%)"><text class="title" x="44" y="14">Medium: Linear overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">5</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">25</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,157.187 67,150.403 90,146.973 136,143.264 228,129.446"/><g class="pt"><title>Fewer contacts
+0 swaps: 11.54% (seeds 11.54)</title><circle class="hit" cx="44" cy="157.187" r="9"/><circle class="s2" cx="44" cy="157.187" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 12.25% (seeds 12.26, 12.24, 12.25)</title><circle class="hit" cx="67" cy="150.403" r="9"/><circle class="s2" cx="67" cy="150.403" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 12.61% (seeds 12.80, 12.52, 12.50)</title><circle class="hit" cx="90" cy="146.973" r="9"/><circle class="s2" cx="90" cy="146.973" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 12.99% (seeds 12.78, 13.08, 13.12)</title><circle class="hit" cx="136" cy="143.264" r="9"/><circle class="s2" cx="136" cy="143.264" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 14.43% (seeds 14.29, 14.48, 14.53)</title><circle class="hit" cx="228" cy="129.446" r="9"/><circle class="s2" cx="228" cy="129.446" r="4"/></g><polyline class="l2 dash" points="44,157.187 67,160.416 90,162.182 136,159.331 168.2,158.486"/><g class="pt"><title>More contacts
+0 swaps: 11.54% (seeds 11.54)</title><circle class="hit" cx="44" cy="157.187" r="9"/><circle class="s2h" cx="44" cy="157.187" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 11.21% (seeds 11.34, 11.23, 11.05)</title><circle class="hit" cx="67" cy="160.416" r="9"/><circle class="s2h" cx="67" cy="160.416" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 11.02% (seeds 11.11, 11.02, 10.94)</title><circle class="hit" cx="90" cy="162.182" r="9"/><circle class="s2h" cx="90" cy="162.182" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 11.32% (seeds 11.27, 11.30, 11.38)</title><circle class="hit" cx="136" cy="159.331" r="9"/><circle class="s2h" cx="136" cy="159.331" r="4"/></g><g class="pt"><title>More contacts
+54 swaps: 11.41% (seeds 11.53, 11.43, 11.26)</title><circle class="hit" cx="168.2" cy="158.486" r="9"/><circle class="s2h" cx="168.2" cy="158.486" r="4"/></g><polyline class="l1" points="44,157.187 67,148.547 90,137.453 136,120.934 228,103.446"/><g class="pt"><title>Raise direction
+0 swaps: 11.54% (seeds 11.54)</title><circle class="hit" cx="44" cy="157.187" r="9"/><circle class="s1" cx="44" cy="157.187" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 12.44% (seeds 12.23, 12.50, 12.59)</title><circle class="hit" cx="67" cy="148.547" r="9"/><circle class="s1" cx="67" cy="148.547" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 13.60% (seeds 13.46, 13.73, 13.61)</title><circle class="hit" cx="90" cy="137.453" r="9"/><circle class="s1" cx="90" cy="137.453" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 15.32% (seeds 15.27, 15.27, 15.42)</title><circle class="hit" cx="136" cy="120.934" r="9"/><circle class="s1" cx="136" cy="120.934" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 17.14% (seeds 17.49, 17.00, 16.93)</title><circle class="hit" cx="228" cy="103.446" r="9"/><circle class="s1" cx="228" cy="103.446" r="4"/></g><polyline class="l1 dash" points="44,157.187 67,160.054 90,161.014 136,164.259 168.2,162.57"/><g class="pt"><title>Lower direction
+0 swaps: 11.54% (seeds 11.54)</title><circle class="hit" cx="44" cy="157.187" r="9"/><circle class="s1h" cx="44" cy="157.187" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 11.24% (seeds 11.28, 11.22, 11.22)</title><circle class="hit" cx="67" cy="160.054" r="9"/><circle class="s1h" cx="67" cy="160.054" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 11.14% (seeds 11.23, 11.18, 11.03)</title><circle class="hit" cx="90" cy="161.014" r="9"/><circle class="s1h" cx="90" cy="161.014" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 10.81% (seeds 10.87, 10.71, 10.84)</title><circle class="hit" cx="136" cy="164.259" r="9"/><circle class="s1h" cx="136" cy="164.259" r="4"/></g><g class="pt"><title>Lower direction
+54 swaps: 10.98% (seeds 10.93, 11.01, 11.01)</title><circle class="hit" cx="168.2" cy="162.57" r="9"/><circle class="s1h" cx="168.2" cy="162.57" r="4"/></g><text x="234" y="107.446">Raise direction</text><text x="234" y="133.446">Fewer contacts</text><text x="234" y="162.486">More contacts</text><text x="234" y="174.486">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Bad: Linear overlap, peak (%)"><text class="title" x="44" y="14">Bad: Linear overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">5</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">25</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,102.083 67,100.867 90,99.1616 136,93.9584 228,89.2288"/><g class="pt"><title>Fewer contacts
+0 swaps: 17.28% (seeds 17.28)</title><circle class="hit" cx="44" cy="102.083" r="9"/><circle class="s2" cx="44" cy="102.083" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 17.41% (seeds 17.52, 17.11, 17.60)</title><circle class="hit" cx="67" cy="100.867" r="9"/><circle class="s2" cx="67" cy="100.867" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 17.59% (seeds 17.50, 17.46, 17.80)</title><circle class="hit" cx="90" cy="99.1616" r="9"/><circle class="s2" cx="90" cy="99.1616" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 18.13% (seeds 18.31, 17.81, 18.27)</title><circle class="hit" cx="136" cy="93.9584" r="9"/><circle class="s2" cx="136" cy="93.9584" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 18.62% (seeds 18.96, 18.11, 18.80)</title><circle class="hit" cx="228" cy="89.2288" r="9"/><circle class="s2" cx="228" cy="89.2288" r="4"/></g><polyline class="l2 dash" points="44,102.083 67,102.042 90,103.155 136,106.848 228,124.224"/><g class="pt"><title>More contacts
+0 swaps: 17.28% (seeds 17.28)</title><circle class="hit" cx="44" cy="102.083" r="9"/><circle class="s2h" cx="44" cy="102.083" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 17.29% (seeds 17.16, 17.34, 17.36)</title><circle class="hit" cx="67" cy="102.042" r="9"/><circle class="s2h" cx="67" cy="102.042" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 17.17% (seeds 17.14, 17.13, 17.25)</title><circle class="hit" cx="90" cy="103.155" r="9"/><circle class="s2h" cx="90" cy="103.155" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 16.79% (seeds 16.90, 17.14, 16.32)</title><circle class="hit" cx="136" cy="106.848" r="9"/><circle class="s2h" cx="136" cy="106.848" r="4"/></g><g class="pt"><title>More contacts
+80 swaps: 14.98% (seeds 14.55, 15.20, 15.18)</title><circle class="hit" cx="228" cy="124.224" r="9"/><circle class="s2h" cx="228" cy="124.224" r="4"/></g><polyline class="l1" points="44,102.083 67,90.48 90,80.5216 136,60.7648 228,41.84"/><g class="pt"><title>Raise direction
+0 swaps: 17.28% (seeds 17.28)</title><circle class="hit" cx="44" cy="102.083" r="9"/><circle class="s1" cx="44" cy="102.083" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 18.49% (seeds 18.69, 18.35, 18.44)</title><circle class="hit" cx="67" cy="90.48" r="9"/><circle class="s1" cx="67" cy="90.48" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 19.53% (seeds 19.71, 19.58, 19.30)</title><circle class="hit" cx="90" cy="80.5216" r="9"/><circle class="s1" cx="90" cy="80.5216" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 21.59% (seeds 21.55, 21.46, 21.75)</title><circle class="hit" cx="136" cy="60.7648" r="9"/><circle class="s1" cx="136" cy="60.7648" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 23.56% (seeds 23.30, 23.74, 23.63)</title><circle class="hit" cx="228" cy="41.84" r="9"/><circle class="s1" cx="228" cy="41.84" r="4"/></g><polyline class="l1 dash" points="44,102.083 67,105.619 90,107.866 136,114.259 228,112.336"/><g class="pt"><title>Lower direction
+0 swaps: 17.28% (seeds 17.28)</title><circle class="hit" cx="44" cy="102.083" r="9"/><circle class="s1h" cx="44" cy="102.083" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 16.91% (seeds 16.91, 16.95, 16.88)</title><circle class="hit" cx="67" cy="105.619" r="9"/><circle class="s1h" cx="67" cy="105.619" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 16.68% (seeds 16.69, 16.77, 16.58)</title><circle class="hit" cx="90" cy="107.866" r="9"/><circle class="s1h" cx="90" cy="107.866" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 16.01% (seeds 15.90, 16.01, 16.13)</title><circle class="hit" cx="136" cy="114.259" r="9"/><circle class="s1h" cx="136" cy="114.259" r="4"/></g><g class="pt"><title>Lower direction
+80 swaps: 16.21% (seeds 16.21, 16.26, 16.17)</title><circle class="hit" cx="228" cy="112.336" r="9"/><circle class="s1h" cx="228" cy="112.336" r="4"/></g><text x="234" y="45.84">Raise direction</text><text x="234" y="93.2288">Fewer contacts</text><text x="234" y="116.336">Lower direction</text><text x="234" y="128.336">More contacts</text></svg></figure>
+</div>
+<div class="figs three">
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Good: Linear overlap, mean over frames (%)"><text class="title" x="44" y="14">Good: Linear overlap, mean over frames (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">4</text><line class="grid" x1="44" x2="228" y1="188" y2="188"/><text x="38" y="192" text-anchor="end">6</text><line class="grid" x1="44" x2="228" y1="156" y2="156"/><text x="38" y="160" text-anchor="end">8</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="92" y2="92"/><text x="38" y="96" text-anchor="end">12</text><line class="grid" x1="44" x2="228" y1="60" y2="60"/><text x="38" y="64" text-anchor="end">14</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">16</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,198.877 67,186.207 90,177.746 136,163.112 228,142.48"/><g class="pt"><title>Fewer contacts
+0 swaps: 5.32% (seeds 5.32)</title><circle class="hit" cx="44" cy="198.877" r="9"/><circle class="s2" cx="44" cy="198.877" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 6.11% (seeds 5.91, 6.17, 6.25)</title><circle class="hit" cx="67" cy="186.207" r="9"/><circle class="s2" cx="67" cy="186.207" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 6.64% (seeds 6.48, 6.68, 6.76)</title><circle class="hit" cx="90" cy="177.746" r="9"/><circle class="s2" cx="90" cy="177.746" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 7.56% (seeds 7.55, 7.51, 7.61)</title><circle class="hit" cx="136" cy="163.112" r="9"/><circle class="s2" cx="136" cy="163.112" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 8.85% (seeds 8.75, 8.87, 8.92)</title><circle class="hit" cx="228" cy="142.48" r="9"/><circle class="s2" cx="228" cy="142.48" r="4"/></g><polyline class="l2 dash" points="44,198.877 67,199.329 90,196.822 115.3,194.725"/><g class="pt"><title>More contacts
+0 swaps: 5.32% (seeds 5.32)</title><circle class="hit" cx="44" cy="198.877" r="9"/><circle class="s2h" cx="44" cy="198.877" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 5.29% (seeds 5.28, 5.28, 5.31)</title><circle class="hit" cx="67" cy="199.329" r="9"/><circle class="s2h" cx="67" cy="199.329" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 5.45% (seeds 5.42, 5.48, 5.45)</title><circle class="hit" cx="90" cy="196.822" r="9"/><circle class="s2h" cx="90" cy="196.822" r="4"/></g><g class="pt"><title>More contacts
+31 swaps: 5.58% (seeds 5.56, 5.56, 5.61)</title><circle class="hit" cx="115.3" cy="194.725" r="9"/><circle class="s2h" cx="115.3" cy="194.725" r="4"/></g><polyline class="l1" points="44,198.877 67,187.091 90,178.375 136,166.918 228,143.924"/><g class="pt"><title>Raise direction
+0 swaps: 5.32% (seeds 5.32)</title><circle class="hit" cx="44" cy="198.877" r="9"/><circle class="s1" cx="44" cy="198.877" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 6.06% (seeds 6.20, 5.85, 6.12)</title><circle class="hit" cx="67" cy="187.091" r="9"/><circle class="s1" cx="67" cy="187.091" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 6.60% (seeds 6.63, 6.61, 6.57)</title><circle class="hit" cx="90" cy="178.375" r="9"/><circle class="s1" cx="90" cy="178.375" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 7.32% (seeds 7.45, 7.23, 7.28)</title><circle class="hit" cx="136" cy="166.918" r="9"/><circle class="s1" cx="136" cy="166.918" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 8.75% (seeds 8.69, 8.78, 8.80)</title><circle class="hit" cx="228" cy="143.924" r="9"/><circle class="s1" cx="228" cy="143.924" r="4"/></g><polyline class="l1 dash" points="44,198.877 67,198.882 87.7,197.476"/><g class="pt"><title>Lower direction
+0 swaps: 5.32% (seeds 5.32)</title><circle class="hit" cx="44" cy="198.877" r="9"/><circle class="s1h" cx="44" cy="198.877" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 5.32% (seeds 5.35, 5.26, 5.34)</title><circle class="hit" cx="67" cy="198.882" r="9"/><circle class="s1h" cx="67" cy="198.882" r="4"/></g><g class="pt"><title>Lower direction
+19 swaps: 5.41% (seeds 5.41, 5.41, 5.41)</title><circle class="hit" cx="87.7" cy="197.476" r="9"/><circle class="s1h" cx="87.7" cy="197.476" r="4"/></g><text x="234" y="146.48">Fewer contacts</text><text x="234" y="158.48">Raise direction</text><text x="234" y="198.725">More contacts</text><text x="234" y="210.725">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Medium: Linear overlap, mean over frames (%)"><text class="title" x="44" y="14">Medium: Linear overlap, mean over frames (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">4</text><line class="grid" x1="44" x2="228" y1="188" y2="188"/><text x="38" y="192" text-anchor="end">6</text><line class="grid" x1="44" x2="228" y1="156" y2="156"/><text x="38" y="160" text-anchor="end">8</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="92" y2="92"/><text x="38" y="96" text-anchor="end">12</text><line class="grid" x1="44" x2="228" y1="60" y2="60"/><text x="38" y="64" text-anchor="end">14</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">16</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,175.682 67,165.978 90,160.073 136,150.567 228,129.693"/><g class="pt"><title>Fewer contacts
+0 swaps: 6.77% (seeds 6.77)</title><circle class="hit" cx="44" cy="175.682" r="9"/><circle class="s2" cx="44" cy="175.682" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 7.38% (seeds 7.40, 7.39, 7.34)</title><circle class="hit" cx="67" cy="165.978" r="9"/><circle class="s2" cx="67" cy="165.978" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 7.75% (seeds 7.87, 7.69, 7.67)</title><circle class="hit" cx="90" cy="160.073" r="9"/><circle class="s2" cx="90" cy="160.073" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 8.34% (seeds 8.31, 8.36, 8.35)</title><circle class="hit" cx="136" cy="150.567" r="9"/><circle class="s2" cx="136" cy="150.567" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 9.64% (seeds 9.57, 9.71, 9.66)</title><circle class="hit" cx="228" cy="129.693" r="9"/><circle class="s2" cx="228" cy="129.693" r="4"/></g><polyline class="l2 dash" points="44,175.682 67,177.877 90,179.367 136,176.633 168.2,176.042"/><g class="pt"><title>More contacts
+0 swaps: 6.77% (seeds 6.77)</title><circle class="hit" cx="44" cy="175.682" r="9"/><circle class="s2h" cx="44" cy="175.682" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 6.63% (seeds 6.71, 6.65, 6.53)</title><circle class="hit" cx="67" cy="177.877" r="9"/><circle class="s2h" cx="67" cy="177.877" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 6.54% (seeds 6.59, 6.55, 6.47)</title><circle class="hit" cx="90" cy="179.367" r="9"/><circle class="s2h" cx="90" cy="179.367" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 6.71% (seeds 6.71, 6.71, 6.71)</title><circle class="hit" cx="136" cy="176.633" r="9"/><circle class="s2h" cx="136" cy="176.633" r="4"/></g><g class="pt"><title>More contacts
+54 swaps: 6.75% (seeds 6.81, 6.75, 6.68)</title><circle class="hit" cx="168.2" cy="176.042" r="9"/><circle class="s2h" cx="168.2" cy="176.042" r="4"/></g><polyline class="l1" points="44,175.682 67,166.015 90,153.965 136,136.756 228,117.732"/><g class="pt"><title>Raise direction
+0 swaps: 6.77% (seeds 6.77)</title><circle class="hit" cx="44" cy="175.682" r="9"/><circle class="s1" cx="44" cy="175.682" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 7.37% (seeds 7.25, 7.41, 7.47)</title><circle class="hit" cx="67" cy="166.015" r="9"/><circle class="s1" cx="67" cy="166.015" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 8.13% (seeds 8.00, 8.24, 8.14)</title><circle class="hit" cx="90" cy="153.965" r="9"/><circle class="s1" cx="90" cy="153.965" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 9.20% (seeds 9.15, 9.22, 9.24)</title><circle class="hit" cx="136" cy="136.756" r="9"/><circle class="s1" cx="136" cy="136.756" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 10.39% (seeds 10.55, 10.35, 10.27)</title><circle class="hit" cx="228" cy="117.732" r="9"/><circle class="s1" cx="228" cy="117.732" r="4"/></g><polyline class="l1 dash" points="44,175.682 67,177.922 90,178.46 136,180.082 168.2,177.974"/><g class="pt"><title>Lower direction
+0 swaps: 6.77% (seeds 6.77)</title><circle class="hit" cx="44" cy="175.682" r="9"/><circle class="s1h" cx="44" cy="175.682" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 6.63% (seeds 6.65, 6.62, 6.62)</title><circle class="hit" cx="67" cy="177.922" r="9"/><circle class="s1h" cx="67" cy="177.922" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 6.60% (seeds 6.65, 6.62, 6.52)</title><circle class="hit" cx="90" cy="178.46" r="9"/><circle class="s1h" cx="90" cy="178.46" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 6.49% (seeds 6.53, 6.45, 6.51)</title><circle class="hit" cx="136" cy="180.082" r="9"/><circle class="s1h" cx="136" cy="180.082" r="4"/></g><g class="pt"><title>Lower direction
+54 swaps: 6.63% (seeds 6.60, 6.64, 6.64)</title><circle class="hit" cx="168.2" cy="177.974" r="9"/><circle class="s1h" cx="168.2" cy="177.974" r="4"/></g><text x="234" y="121.732">Raise direction</text><text x="234" y="133.732">Fewer contacts</text><text x="234" y="180.042">More contacts</text><text x="234" y="192.042">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Bad: Linear overlap, mean over frames (%)"><text class="title" x="44" y="14">Bad: Linear overlap, mean over frames (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">4</text><line class="grid" x1="44" x2="228" y1="188" y2="188"/><text x="38" y="192" text-anchor="end">6</text><line class="grid" x1="44" x2="228" y1="156" y2="156"/><text x="38" y="160" text-anchor="end">8</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="92" y2="92"/><text x="38" y="96" text-anchor="end">12</text><line class="grid" x1="44" x2="228" y1="60" y2="60"/><text x="38" y="64" text-anchor="end">14</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">16</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,118.233 67,112.409 90,108.412 136,99.2072 228,84.8614"/><g class="pt"><title>Fewer contacts
+0 swaps: 10.36% (seeds 10.36)</title><circle class="hit" cx="44" cy="118.233" r="9"/><circle class="s2" cx="44" cy="118.233" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 10.72% (seeds 10.73, 10.58, 10.86)</title><circle class="hit" cx="67" cy="112.409" r="9"/><circle class="s2" cx="67" cy="112.409" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 10.97% (seeds 10.96, 10.97, 10.99)</title><circle class="hit" cx="90" cy="108.412" r="9"/><circle class="s2" cx="90" cy="108.412" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 11.55% (seeds 11.58, 11.49, 11.58)</title><circle class="hit" cx="136" cy="99.2072" r="9"/><circle class="s2" cx="136" cy="99.2072" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 12.45% (seeds 12.50, 12.26, 12.57)</title><circle class="hit" cx="228" cy="84.8614" r="9"/><circle class="s2" cx="228" cy="84.8614" r="4"/></g><polyline class="l2 dash" points="44,118.233 67,118.352 90,120.457 136,124.11 228,139.666"/><g class="pt"><title>More contacts
+0 swaps: 10.36% (seeds 10.36)</title><circle class="hit" cx="44" cy="118.233" r="9"/><circle class="s2h" cx="44" cy="118.233" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 10.35% (seeds 10.30, 10.34, 10.42)</title><circle class="hit" cx="67" cy="118.352" r="9"/><circle class="s2h" cx="67" cy="118.352" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 10.22% (seeds 10.23, 10.19, 10.25)</title><circle class="hit" cx="90" cy="120.457" r="9"/><circle class="s2h" cx="90" cy="120.457" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 9.99% (seeds 10.09, 10.22, 9.67)</title><circle class="hit" cx="136" cy="124.11" r="9"/><circle class="s2h" cx="136" cy="124.11" r="4"/></g><g class="pt"><title>More contacts
+80 swaps: 9.02% (seeds 8.82, 9.17, 9.07)</title><circle class="hit" cx="228" cy="139.666" r="9"/><circle class="s2h" cx="228" cy="139.666" r="4"/></g><polyline class="l1" points="44,118.233 67,106.38 90,97.0492 136,76.8448 228,56.8939"/><g class="pt"><title>Raise direction
+0 swaps: 10.36% (seeds 10.36)</title><circle class="hit" cx="44" cy="118.233" r="9"/><circle class="s1" cx="44" cy="118.233" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 11.10% (seeds 11.18, 11.03, 11.10)</title><circle class="hit" cx="67" cy="106.38" r="9"/><circle class="s1" cx="67" cy="106.38" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 11.68% (seeds 11.78, 11.72, 11.55)</title><circle class="hit" cx="90" cy="97.0492" r="9"/><circle class="s1" cx="90" cy="97.0492" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 12.95% (seeds 12.92, 12.88, 13.04)</title><circle class="hit" cx="136" cy="76.8448" r="9"/><circle class="s1" cx="136" cy="76.8448" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 14.19% (seeds 14.08, 14.29, 14.21)</title><circle class="hit" cx="228" cy="56.8939" r="9"/><circle class="s1" cx="228" cy="56.8939" r="4"/></g><polyline class="l1 dash" points="44,118.233 67,122.01 90,123.991 136,127.942 228,126.933"/><g class="pt"><title>Lower direction
+0 swaps: 10.36% (seeds 10.36)</title><circle class="hit" cx="44" cy="118.233" r="9"/><circle class="s1h" cx="44" cy="118.233" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 10.12% (seeds 10.13, 10.15, 10.09)</title><circle class="hit" cx="67" cy="122.01" r="9"/><circle class="s1h" cx="67" cy="122.01" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 10.00% (seeds 10.05, 10.00, 9.95)</title><circle class="hit" cx="90" cy="123.991" r="9"/><circle class="s1h" cx="90" cy="123.991" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 9.75% (seeds 9.72, 9.73, 9.80)</title><circle class="hit" cx="136" cy="127.942" r="9"/><circle class="s1h" cx="136" cy="127.942" r="4"/></g><g class="pt"><title>Lower direction
+80 swaps: 9.82% (seeds 9.85, 9.81, 9.80)</title><circle class="hit" cx="228" cy="126.933" r="9"/><circle class="s1h" cx="228" cy="126.933" r="4"/></g><text x="234" y="60.8939">Raise direction</text><text x="234" y="88.8614">Fewer contacts</text><text x="234" y="130.933">Lower direction</text><text x="234" y="143.666">More contacts</text></svg></figure>
+</div>
+<div class="figs three">
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Good: Forsch overlap, peak (%)"><text class="title" x="44" y="14">Good: Forsch overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">25</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">30</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,195.722 67,188.896 90,183.27 136,172.285 228,162.426"/><g class="pt"><title>Fewer contacts
+0 swaps: 12.53% (seeds 12.53)</title><circle class="hit" cx="44" cy="195.722" r="9"/><circle class="s2" cx="44" cy="195.722" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 13.24% (seeds 12.95, 13.38, 13.39)</title><circle class="hit" cx="67" cy="188.896" r="9"/><circle class="s2" cx="67" cy="188.896" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 13.83% (seeds 13.61, 14.04, 13.83)</title><circle class="hit" cx="90" cy="183.27" r="9"/><circle class="s2" cx="90" cy="183.27" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 14.97% (seeds 14.88, 15.09, 14.95)</title><circle class="hit" cx="136" cy="172.285" r="9"/><circle class="s2" cx="136" cy="172.285" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 16.00% (seeds 15.77, 16.33, 15.89)</title><circle class="hit" cx="228" cy="162.426" r="9"/><circle class="s2" cx="228" cy="162.426" r="4"/></g><polyline class="l2 dash" points="44,195.722 67,194.458 90,189.309 115.3,186.419"/><g class="pt"><title>More contacts
+0 swaps: 12.53% (seeds 12.53)</title><circle class="hit" cx="44" cy="195.722" r="9"/><circle class="s2h" cx="44" cy="195.722" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 12.66% (seeds 12.66, 12.69, 12.63)</title><circle class="hit" cx="67" cy="194.458" r="9"/><circle class="s2h" cx="67" cy="194.458" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 13.20% (seeds 13.25, 13.24, 13.10)</title><circle class="hit" cx="90" cy="189.309" r="9"/><circle class="s2h" cx="90" cy="189.309" r="4"/></g><g class="pt"><title>More contacts
+31 swaps: 13.50% (seeds 13.53, 13.39, 13.56)</title><circle class="hit" cx="115.3" cy="186.419" r="9"/><circle class="s2h" cx="115.3" cy="186.419" r="4"/></g><polyline class="l1" points="44,195.722 67,184.307 90,179.472 136,167.344 228,145.542"/><g class="pt"><title>Raise direction
+0 swaps: 12.53% (seeds 12.53)</title><circle class="hit" cx="44" cy="195.722" r="9"/><circle class="s1" cx="44" cy="195.722" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 13.72% (seeds 14.00, 13.36, 13.80)</title><circle class="hit" cx="67" cy="184.307" r="9"/><circle class="s1" cx="67" cy="184.307" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 14.22% (seeds 14.20, 14.35, 14.11)</title><circle class="hit" cx="90" cy="179.472" r="9"/><circle class="s1" cx="90" cy="179.472" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 15.48% (seeds 15.79, 15.24, 15.43)</title><circle class="hit" cx="136" cy="167.344" r="9"/><circle class="s1" cx="136" cy="167.344" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 17.76% (seeds 17.74, 17.63, 17.90)</title><circle class="hit" cx="228" cy="145.542" r="9"/><circle class="s1" cx="228" cy="145.542" r="4"/></g><polyline class="l1 dash" points="44,195.722 67,196.39 87.7,194.541"/><g class="pt"><title>Lower direction
+0 swaps: 12.53% (seeds 12.53)</title><circle class="hit" cx="44" cy="195.722" r="9"/><circle class="s1h" cx="44" cy="195.722" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 12.46% (seeds 12.64, 12.32, 12.42)</title><circle class="hit" cx="67" cy="196.39" r="9"/><circle class="s1h" cx="67" cy="196.39" r="4"/></g><g class="pt"><title>Lower direction
+19 swaps: 12.65% (seeds 12.65, 12.65, 12.65)</title><circle class="hit" cx="87.7" cy="194.541" r="9"/><circle class="s1h" cx="87.7" cy="194.541" r="4"/></g><text x="234" y="149.542">Raise direction</text><text x="234" y="166.426">Fewer contacts</text><text x="234" y="190.419">More contacts</text><text x="234" y="202.419">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Medium: Forsch overlap, peak (%)"><text class="title" x="44" y="14">Medium: Forsch overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">25</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">30</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,176.358 67,172.08 90,170.038 136,164.176 228,149.827"/><g class="pt"><title>Fewer contacts
+0 swaps: 14.55% (seeds 14.55)</title><circle class="hit" cx="44" cy="176.358" r="9"/><circle class="s2" cx="44" cy="176.358" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 14.99% (seeds 15.12, 14.84, 15.02)</title><circle class="hit" cx="67" cy="172.08" r="9"/><circle class="s2" cx="67" cy="172.08" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 15.20% (seeds 15.45, 15.00, 15.16)</title><circle class="hit" cx="90" cy="170.038" r="9"/><circle class="s2" cx="90" cy="170.038" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 15.81% (seeds 15.84, 15.79, 15.82)</title><circle class="hit" cx="136" cy="164.176" r="9"/><circle class="s2" cx="136" cy="164.176" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 17.31% (seeds 17.09, 17.36, 17.48)</title><circle class="hit" cx="228" cy="149.827" r="9"/><circle class="s2" cx="228" cy="149.827" r="4"/></g><polyline class="l2 dash" points="44,176.358 67,176.909 90,177.738 136,174.339 168.2,171.706"/><g class="pt"><title>More contacts
+0 swaps: 14.55% (seeds 14.55)</title><circle class="hit" cx="44" cy="176.358" r="9"/><circle class="s2h" cx="44" cy="176.358" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 14.49% (seeds 14.62, 14.60, 14.25)</title><circle class="hit" cx="67" cy="176.909" r="9"/><circle class="s2h" cx="67" cy="176.909" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 14.40% (seeds 14.52, 14.44, 14.24)</title><circle class="hit" cx="90" cy="177.738" r="9"/><circle class="s2h" cx="90" cy="177.738" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 14.76% (seeds 14.85, 14.88, 14.54)</title><circle class="hit" cx="136" cy="174.339" r="9"/><circle class="s2h" cx="136" cy="174.339" r="4"/></g><g class="pt"><title>More contacts
+54 swaps: 15.03% (seeds 15.17, 15.19, 14.73)</title><circle class="hit" cx="168.2" cy="171.706" r="9"/><circle class="s2h" cx="168.2" cy="171.706" r="4"/></g><polyline class="l1" points="44,176.358 67,168.298 90,160.086 136,142.234 228,122.784"/><g class="pt"><title>Raise direction
+0 swaps: 14.55% (seeds 14.55)</title><circle class="hit" cx="44" cy="176.358" r="9"/><circle class="s1" cx="44" cy="176.358" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 15.39% (seeds 15.07, 15.49, 15.60)</title><circle class="hit" cx="67" cy="168.298" r="9"/><circle class="s1" cx="67" cy="168.298" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 16.24% (seeds 16.01, 16.48, 16.23)</title><circle class="hit" cx="90" cy="160.086" r="9"/><circle class="s1" cx="90" cy="160.086" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 18.10% (seeds 18.15, 18.04, 18.11)</title><circle class="hit" cx="136" cy="142.234" r="9"/><circle class="s1" cx="136" cy="142.234" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 20.13% (seeds 20.39, 20.02, 19.96)</title><circle class="hit" cx="228" cy="122.784" r="9"/><circle class="s1" cx="228" cy="122.784" r="4"/></g><polyline class="l1 dash" points="44,176.358 67,179.069 90,178.298 136,180.938 168.2,180.854"/><g class="pt"><title>Lower direction
+0 swaps: 14.55% (seeds 14.55)</title><circle class="hit" cx="44" cy="176.358" r="9"/><circle class="s1h" cx="44" cy="176.358" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 14.26% (seeds 14.29, 14.25, 14.25)</title><circle class="hit" cx="67" cy="179.069" r="9"/><circle class="s1h" cx="67" cy="179.069" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 14.34% (seeds 14.36, 14.40, 14.27)</title><circle class="hit" cx="90" cy="178.298" r="9"/><circle class="s1h" cx="90" cy="178.298" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 14.07% (seeds 13.98, 13.99, 14.24)</title><circle class="hit" cx="136" cy="180.938" r="9"/><circle class="s1h" cx="136" cy="180.938" r="4"/></g><g class="pt"><title>Lower direction
+54 swaps: 14.08% (seeds 14.05, 14.09, 14.09)</title><circle class="hit" cx="168.2" cy="180.854" r="9"/><circle class="s1h" cx="168.2" cy="180.854" r="4"/></g><text x="234" y="126.784">Raise direction</text><text x="234" y="153.827">Fewer contacts</text><text x="234" y="175.706">More contacts</text><text x="234" y="187.706">Lower direction</text></svg></figure>
+<figure><svg width="320" viewBox="0 0 320 260" role="img" aria-label="Bad: Forsch overlap, peak (%)"><text class="title" x="44" y="14">Bad: Forsch overlap, peak (%)</text><line class="grid" x1="44" x2="228" y1="220" y2="220"/><text x="38" y="224" text-anchor="end">10</text><line class="grid" x1="44" x2="228" y1="172" y2="172"/><text x="38" y="176" text-anchor="end">15</text><line class="grid" x1="44" x2="228" y1="124" y2="124"/><text x="38" y="128" text-anchor="end">20</text><line class="grid" x1="44" x2="228" y1="76" y2="76"/><text x="38" y="80" text-anchor="end">25</text><line class="grid" x1="44" x2="228" y1="28" y2="28"/><text x="38" y="32" text-anchor="end">30</text><text x="44" y="236" text-anchor="middle">0</text><text x="67" y="236" text-anchor="middle">10</text><text x="90" y="236" text-anchor="middle">20</text><text x="136" y="236" text-anchor="middle">40</text><text x="228" y="236" text-anchor="middle">80</text><line class="axis" x1="44" x2="228" y1="220" y2="220"/><text x="136" y="254" text-anchor="middle">Swaps</text><polyline class="l2" points="44,125.862 67,126.618 90,126.038 136,123.674 228,120.166"/><g class="pt"><title>Fewer contacts
+0 swaps: 19.81% (seeds 19.81)</title><circle class="hit" cx="44" cy="125.862" r="9"/><circle class="s2" cx="44" cy="125.862" r="4"/></g><g class="pt"><title>Fewer contacts
+10 swaps: 19.73% (seeds 19.88, 19.33, 19.97)</title><circle class="hit" cx="67" cy="126.618" r="9"/><circle class="s2" cx="67" cy="126.618" r="4"/></g><g class="pt"><title>Fewer contacts
+20 swaps: 19.79% (seeds 19.83, 19.72, 19.81)</title><circle class="hit" cx="90" cy="126.038" r="9"/><circle class="s2" cx="90" cy="126.038" r="4"/></g><g class="pt"><title>Fewer contacts
+40 swaps: 20.03% (seeds 20.01, 20.04, 20.05)</title><circle class="hit" cx="136" cy="123.674" r="9"/><circle class="s2" cx="136" cy="123.674" r="4"/></g><g class="pt"><title>Fewer contacts
+80 swaps: 20.40% (seeds 20.76, 20.28, 20.16)</title><circle class="hit" cx="228" cy="120.166" r="9"/><circle class="s2" cx="228" cy="120.166" r="4"/></g><polyline class="l2 dash" points="44,125.862 67,126.179 90,126.861 136,133.834 228,147.418"/><g class="pt"><title>More contacts
+0 swaps: 19.81% (seeds 19.81)</title><circle class="hit" cx="44" cy="125.862" r="9"/><circle class="s2h" cx="44" cy="125.862" r="4"/></g><g class="pt"><title>More contacts
+10 swaps: 19.77% (seeds 19.88, 19.72, 19.73)</title><circle class="hit" cx="67" cy="126.179" r="9"/><circle class="s2h" cx="67" cy="126.179" r="4"/></g><g class="pt"><title>More contacts
+20 swaps: 19.70% (seeds 19.90, 19.41, 19.80)</title><circle class="hit" cx="90" cy="126.861" r="9"/><circle class="s2h" cx="90" cy="126.861" r="4"/></g><g class="pt"><title>More contacts
+40 swaps: 18.98% (seeds 19.20, 19.07, 18.66)</title><circle class="hit" cx="136" cy="133.834" r="9"/><circle class="s2h" cx="136" cy="133.834" r="4"/></g><g class="pt"><title>More contacts
+80 swaps: 17.56% (seeds 17.45, 17.61, 17.63)</title><circle class="hit" cx="228" cy="147.418" r="9"/><circle class="s2h" cx="228" cy="147.418" r="4"/></g><polyline class="l1" points="44,125.862 67,113.517 90,104.144 136,86.6848 228,70.6976"/><g class="pt"><title>Raise direction
+0 swaps: 19.81% (seeds 19.81)</title><circle class="hit" cx="44" cy="125.862" r="9"/><circle class="s1" cx="44" cy="125.862" r="4"/></g><g class="pt"><title>Raise direction
+10 swaps: 21.09% (seeds 21.22, 21.04, 21.02)</title><circle class="hit" cx="67" cy="113.517" r="9"/><circle class="s1" cx="67" cy="113.517" r="4"/></g><g class="pt"><title>Raise direction
+20 swaps: 22.07% (seeds 22.21, 22.16, 21.84)</title><circle class="hit" cx="90" cy="104.144" r="9"/><circle class="s1" cx="90" cy="104.144" r="4"/></g><g class="pt"><title>Raise direction
+40 swaps: 23.89% (seeds 23.73, 23.80, 24.13)</title><circle class="hit" cx="136" cy="86.6848" r="9"/><circle class="s1" cx="136" cy="86.6848" r="4"/></g><g class="pt"><title>Raise direction
+80 swaps: 25.55% (seeds 25.36, 25.66, 25.64)</title><circle class="hit" cx="228" cy="70.6976" r="9"/><circle class="s1" cx="228" cy="70.6976" r="4"/></g><polyline class="l1 dash" points="44,125.862 67,129.11 90,132.477 136,139.472 228,137.786"/><g class="pt"><title>Lower direction
+0 swaps: 19.81% (seeds 19.81)</title><circle class="hit" cx="44" cy="125.862" r="9"/><circle class="s1h" cx="44" cy="125.862" r="4"/></g><g class="pt"><title>Lower direction
+10 swaps: 19.47% (seeds 19.46, 19.50, 19.44)</title><circle class="hit" cx="67" cy="129.11" r="9"/><circle class="s1h" cx="67" cy="129.11" r="4"/></g><g class="pt"><title>Lower direction
+20 swaps: 19.12% (seeds 19.05, 19.24, 19.06)</title><circle class="hit" cx="90" cy="132.477" r="9"/><circle class="s1h" cx="90" cy="132.477" r="4"/></g><g class="pt"><title>Lower direction
+40 swaps: 18.39% (seeds 18.19, 18.39, 18.59)</title><circle class="hit" cx="136" cy="139.472" r="9"/><circle class="s1h" cx="136" cy="139.472" r="4"/></g><g class="pt"><title>Lower direction
+80 swaps: 18.56% (seeds 18.58, 18.60, 18.52)</title><circle class="hit" cx="228" cy="137.786" r="9"/><circle class="s1h" cx="228" cy="137.786" r="4"/></g><text x="234" y="74.6976">Raise direction</text><text x="234" y="124.166">Fewer contacts</text><text x="234" y="141.786">Lower direction</text><text x="234" y="153.786">More contacts</text></svg></figure>
+</div>
+<h2>Each measure on its own</h2><p>Left: the two contact arms, where direction error stays within 0.25 degrees. Right: the two direction arms, where the number of pairs in contact does not change. The dashed line is the least-squares fit.</p><div class="legend"><span style="--c: var(--series-2)">Fewer contacts</span><span class="hollow" style="--c: var(--series-2)">More contacts</span><span style="--c: var(--series-1)">Raise direction</span><span class="hollow" style="--c: var(--series-1)">Lower direction</span></div><div class="figs two">
+<figure><svg width="460" viewBox="0 0 460 320" role="img" aria-label="Contacts change, direction error held"><text class="title" x="52" y="14">Contacts change, direction error held</text><line class="grid" x1="52" x2="444" y1="276" y2="276"/><text x="46" y="280" text-anchor="end">-4</text><line class="grid" x1="52" x2="444" y1="226.4" y2="226.4"/><text x="46" y="230.4" text-anchor="end">-2</text><line class="zero" x1="52" x2="444" y1="176.8" y2="176.8"/><text x="46" y="180.8" text-anchor="end">0</text><line class="grid" x1="52" x2="444" y1="127.2" y2="127.2"/><text x="46" y="131.2" text-anchor="end">2</text><line class="grid" x1="52" x2="444" y1="77.6" y2="77.6"/><text x="46" y="81.6" text-anchor="end">4</text><line class="grid" x1="52" x2="444" y1="28" y2="28"/><text x="46" y="32" text-anchor="end">6</text><text x="52" y="292" text-anchor="middle">-200</text><text x="130.4" y="292" text-anchor="middle">-100</text><line class="zero" x1="208.8" x2="208.8" y1="28" y2="276"/><text x="208.8" y="292" text-anchor="middle">0</text><text x="287.2" y="292" text-anchor="middle">100</text><text x="365.6" y="292" text-anchor="middle">200</text><text x="444" y="292" text-anchor="middle">300</text><line class="axis" x1="52" x2="444" y1="276" y2="276"/><text x="248" y="314" text-anchor="middle">Pairs that lost contact</text><text transform="translate(12,152) rotate(-90)" text-anchor="middle">Change of Linear peak (points)</text><line class="fit" x1="52" x2="444" y1="228.97" y2="85.0413"/><g class="pt"><title>fixed-n0-t1-fewer-contacts-s1-k10
+Fewer contacts
+Pairs that lost contact: +44.00
+Change of Linear peak (points): +0.72</title><circle class="hit" cx="243.296" cy="158.944" r="8"/><circle class="s2" cx="243.296" cy="158.944" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s1-k20
+Fewer contacts
+Pairs that lost contact: +77.00
+Change of Linear peak (points): +1.44</title><circle class="hit" cx="269.168" cy="141.212" r="8"/><circle class="s2" cx="269.168" cy="141.212" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s1-k40
+Fewer contacts
+Pairs that lost contact: +130.00
+Change of Linear peak (points): +2.93</title><circle class="hit" cx="310.72" cy="104.136" r="8"/><circle class="s2" cx="310.72" cy="104.136" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s1-k80
+Fewer contacts
+Pairs that lost contact: +214.00
+Change of Linear peak (points): +4.51</title><circle class="hit" cx="376.576" cy="64.9768" r="8"/><circle class="s2" cx="376.576" cy="64.9768" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s2-k10
+Fewer contacts
+Pairs that lost contact: +44.00
+Change of Linear peak (points): +1.16</title><circle class="hit" cx="243.296" cy="147.933" r="8"/><circle class="s2" cx="243.296" cy="147.933" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s2-k20
+Fewer contacts
+Pairs that lost contact: +80.00
+Change of Linear peak (points): +1.54</title><circle class="hit" cx="271.52" cy="138.608" r="8"/><circle class="s2" cx="271.52" cy="138.608" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s2-k40
+Fewer contacts
+Pairs that lost contact: +132.00
+Change of Linear peak (points): +2.68</title><circle class="hit" cx="312.288" cy="110.386" r="8"/><circle class="s2" cx="312.288" cy="110.386" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s2-k80
+Fewer contacts
+Pairs that lost contact: +213.00
+Change of Linear peak (points): +4.69</title><circle class="hit" cx="375.792" cy="60.5624" r="8"/><circle class="s2" cx="375.792" cy="60.5624" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s3-k10
+Fewer contacts
+Pairs that lost contact: +44.00
+Change of Linear peak (points): +1.26</title><circle class="hit" cx="243.296" cy="145.502" r="8"/><circle class="s2" cx="243.296" cy="145.502" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s3-k20
+Fewer contacts
+Pairs that lost contact: +79.00
+Change of Linear peak (points): +1.83</title><circle class="hit" cx="270.736" cy="131.466" r="8"/><circle class="s2" cx="270.736" cy="131.466" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s3-k40
+Fewer contacts
+Pairs that lost contact: +140.00
+Change of Linear peak (points): +2.70</title><circle class="hit" cx="318.56" cy="109.865" r="8"/><circle class="s2" cx="318.56" cy="109.865" r="4"/></g><g class="pt"><title>fixed-n0-t1-fewer-contacts-s3-k80
+Fewer contacts
+Pairs that lost contact: +220.00
+Change of Linear peak (points): +4.60</title><circle class="hit" cx="381.28" cy="62.6952" r="8"/><circle class="s2" cx="381.28" cy="62.6952" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s1-k10
+Fewer contacts
+Pairs that lost contact: +43.00
+Change of Linear peak (points): +0.72</title><circle class="hit" cx="242.512" cy="158.969" r="8"/><circle class="s2" cx="242.512" cy="158.969" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s1-k20
+Fewer contacts
+Pairs that lost contact: +77.00
+Change of Linear peak (points): +1.26</title><circle class="hit" cx="269.168" cy="145.502" r="8"/><circle class="s2" cx="269.168" cy="145.502" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s1-k40
+Fewer contacts
+Pairs that lost contact: +134.00
+Change of Linear peak (points): +1.24</title><circle class="hit" cx="313.856" cy="146.172" r="8"/><circle class="s2" cx="313.856" cy="146.172" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s1-k80
+Fewer contacts
+Pairs that lost contact: +220.00
+Change of Linear peak (points): +2.75</title><circle class="hit" cx="381.28" cy="108.575" r="8"/><circle class="s2" cx="381.28" cy="108.575" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s2-k10
+Fewer contacts
+Pairs that lost contact: +43.00
+Change of Linear peak (points): +0.69</title><circle class="hit" cx="242.512" cy="159.614" r="8"/><circle class="s2" cx="242.512" cy="159.614" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s2-k20
+Fewer contacts
+Pairs that lost contact: +79.00
+Change of Linear peak (points): +0.98</title><circle class="hit" cx="270.736" cy="152.62" r="8"/><circle class="s2" cx="270.736" cy="152.62" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s2-k40
+Fewer contacts
+Pairs that lost contact: +132.00
+Change of Linear peak (points): +1.54</title><circle class="hit" cx="312.288" cy="138.732" r="8"/><circle class="s2" cx="312.288" cy="138.732" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s2-k80
+Fewer contacts
+Pairs that lost contact: +218.00
+Change of Linear peak (points): +2.94</title><circle class="hit" cx="379.712" cy="103.987" r="8"/><circle class="s2" cx="379.712" cy="103.987" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s3-k10
+Fewer contacts
+Pairs that lost contact: +43.00
+Change of Linear peak (points): +0.71</title><circle class="hit" cx="242.512" cy="159.242" r="8"/><circle class="s2" cx="242.512" cy="159.242" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s3-k20
+Fewer contacts
+Pairs that lost contact: +78.00
+Change of Linear peak (points): +0.96</title><circle class="hit" cx="269.952" cy="153.116" r="8"/><circle class="s2" cx="269.952" cy="153.116" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s3-k40
+Fewer contacts
+Pairs that lost contact: +137.00
+Change of Linear peak (points): +1.58</title><circle class="hit" cx="316.208" cy="137.591" r="8"/><circle class="s2" cx="316.208" cy="137.591" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-fewer-contacts-s3-k80
+Fewer contacts
+Pairs that lost contact: +225.00
+Change of Linear peak (points): +2.98</title><circle class="hit" cx="385.2" cy="102.846" r="8"/><circle class="s2" cx="385.2" cy="102.846" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s1-k10
+Fewer contacts
+Pairs that lost contact: +42.00
+Change of Linear peak (points): +0.23</title><circle class="hit" cx="241.728" cy="170.997" r="8"/><circle class="s2" cx="241.728" cy="170.997" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s1-k20
+Fewer contacts
+Pairs that lost contact: +78.00
+Change of Linear peak (points): +0.22</title><circle class="hit" cx="269.952" cy="171.443" r="8"/><circle class="s2" cx="269.952" cy="171.443" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s1-k40
+Fewer contacts
+Pairs that lost contact: +141.00
+Change of Linear peak (points): +1.03</title><circle class="hit" cx="319.344" cy="151.231" r="8"/><circle class="s2" cx="319.344" cy="151.231" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s1-k80
+Fewer contacts
+Pairs that lost contact: +233.00
+Change of Linear peak (points): +1.67</title><circle class="hit" cx="391.472" cy="135.285" r="8"/><circle class="s2" cx="391.472" cy="135.285" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s2-k10
+Fewer contacts
+Pairs that lost contact: +44.00
+Change of Linear peak (points): -0.17</title><circle class="hit" cx="243.296" cy="181.016" r="8"/><circle class="s2" cx="243.296" cy="181.016" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s2-k20
+Fewer contacts
+Pairs that lost contact: +79.00
+Change of Linear peak (points): +0.18</title><circle class="hit" cx="270.736" cy="172.435" r="8"/><circle class="s2" cx="270.736" cy="172.435" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s2-k40
+Fewer contacts
+Pairs that lost contact: +138.00
+Change of Linear peak (points): +0.52</title><circle class="hit" cx="316.992" cy="163.805" r="8"/><circle class="s2" cx="316.992" cy="163.805" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s2-k80
+Fewer contacts
+Pairs that lost contact: +229.00
+Change of Linear peak (points): +0.82</title><circle class="hit" cx="388.336" cy="156.39" r="8"/><circle class="s2" cx="388.336" cy="156.39" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s3-k10
+Fewer contacts
+Pairs that lost contact: +43.00
+Change of Linear peak (points): +0.32</title><circle class="hit" cx="242.512" cy="168.963" r="8"/><circle class="s2" cx="242.512" cy="168.963" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s3-k20
+Fewer contacts
+Pairs that lost contact: +78.00
+Change of Linear peak (points): +0.52</title><circle class="hit" cx="269.952" cy="163.879" r="8"/><circle class="s2" cx="269.952" cy="163.879" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s3-k40
+Fewer contacts
+Pairs that lost contact: +143.00
+Change of Linear peak (points): +0.98</title><circle class="hit" cx="320.912" cy="152.397" r="8"/><circle class="s2" cx="320.912" cy="152.397" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-fewer-contacts-s3-k80
+Fewer contacts
+Pairs that lost contact: +234.00
+Change of Linear peak (points): +1.52</title><circle class="hit" cx="392.256" cy="139.104" r="8"/><circle class="s2" cx="392.256" cy="139.104" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s1-k10
+More contacts
+Pairs that lost contact: -20.00
+Change of Linear peak (points): -0.07</title><circle class="hit" cx="193.12" cy="178.61" r="8"/><circle class="s2h" cx="193.12" cy="178.61" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s1-k20
+More contacts
+Pairs that lost contact: -31.00
+Change of Linear peak (points): +0.16</title><circle class="hit" cx="184.496" cy="172.782" r="8"/><circle class="s2h" cx="184.496" cy="172.782" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s1-k31
+More contacts
+Pairs that lost contact: -42.00
+Change of Linear peak (points): +0.47</title><circle class="hit" cx="175.872" cy="165.194" r="8"/><circle class="s2h" cx="175.872" cy="165.194" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s2-k10
+More contacts
+Pairs that lost contact: -21.00
+Change of Linear peak (points): -0.08</title><circle class="hit" cx="192.336" cy="178.809" r="8"/><circle class="s2h" cx="192.336" cy="178.809" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s2-k20
+More contacts
+Pairs that lost contact: -31.00
+Change of Linear peak (points): +0.16</title><circle class="hit" cx="184.496" cy="172.857" r="8"/><circle class="s2h" cx="184.496" cy="172.857" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s2-k33
+More contacts
+Pairs that lost contact: -45.00
+Change of Linear peak (points): +0.33</title><circle class="hit" cx="173.52" cy="168.566" r="8"/><circle class="s2h" cx="173.52" cy="168.566" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s3-k10
+More contacts
+Pairs that lost contact: -20.00
+Change of Linear peak (points): -0.02</title><circle class="hit" cx="193.12" cy="177.42" r="8"/><circle class="s2h" cx="193.12" cy="177.42" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s3-k20
+More contacts
+Pairs that lost contact: -31.00
+Change of Linear peak (points): +0.12</title><circle class="hit" cx="184.496" cy="173.7" r="8"/><circle class="s2h" cx="184.496" cy="173.7" r="4"/></g><g class="pt"><title>fixed-n0-t1-more-contacts-s3-k30
+More contacts
+Pairs that lost contact: -41.00
+Change of Linear peak (points): +0.49</title><circle class="hit" cx="176.656" cy="164.623" r="8"/><circle class="s2h" cx="176.656" cy="164.623" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s1-k10
+More contacts
+Pairs that lost contact: -25.00
+Change of Linear peak (points): -0.20</title><circle class="hit" cx="189.2" cy="181.785" r="8"/><circle class="s2h" cx="189.2" cy="181.785" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s1-k20
+More contacts
+Pairs that lost contact: -39.00
+Change of Linear peak (points): -0.44</title><circle class="hit" cx="178.224" cy="187.662" r="8"/><circle class="s2h" cx="178.224" cy="187.662" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s1-k40
+More contacts
+Pairs that lost contact: -60.00
+Change of Linear peak (points): -0.27</title><circle class="hit" cx="161.76" cy="183.496" r="8"/><circle class="s2h" cx="161.76" cy="183.496" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s1-k54
+More contacts
+Pairs that lost contact: -74.00
+Change of Linear peak (points): -0.01</title><circle class="hit" cx="150.784" cy="177.073" r="8"/><circle class="s2h" cx="150.784" cy="177.073" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s2-k10
+More contacts
+Pairs that lost contact: -27.00
+Change of Linear peak (points): -0.31</title><circle class="hit" cx="187.632" cy="184.538" r="8"/><circle class="s2h" cx="187.632" cy="184.538" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s2-k20
+More contacts
+Pairs that lost contact: -39.00
+Change of Linear peak (points): -0.52</title><circle class="hit" cx="178.224" cy="189.795" r="8"/><circle class="s2h" cx="178.224" cy="189.795" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s2-k40
+More contacts
+Pairs that lost contact: -60.00
+Change of Linear peak (points): -0.24</title><circle class="hit" cx="161.76" cy="182.777" r="8"/><circle class="s2h" cx="161.76" cy="182.777" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s2-k54
+More contacts
+Pairs that lost contact: -76.00
+Change of Linear peak (points): -0.11</title><circle class="hit" cx="149.216" cy="179.503" r="8"/><circle class="s2h" cx="149.216" cy="179.503" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s3-k10
+More contacts
+Pairs that lost contact: -25.00
+Change of Linear peak (points): -0.50</title><circle class="hit" cx="189.2" cy="189.101" r="8"/><circle class="s2h" cx="189.2" cy="189.101" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s3-k20
+More contacts
+Pairs that lost contact: -40.00
+Change of Linear peak (points): -0.60</title><circle class="hit" cx="177.44" cy="191.655" r="8"/><circle class="s2h" cx="177.44" cy="191.655" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s3-k40
+More contacts
+Pairs that lost contact: -62.00
+Change of Linear peak (points): -0.16</title><circle class="hit" cx="160.192" cy="180.743" r="8"/><circle class="s2h" cx="160.192" cy="180.743" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-more-contacts-s3-k54
+More contacts
+Pairs that lost contact: -78.00
+Change of Linear peak (points): -0.29</title><circle class="hit" cx="147.648" cy="183.893" r="8"/><circle class="s2h" cx="147.648" cy="183.893" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s1-k10
+More contacts
+Pairs that lost contact: -27.00
+Change of Linear peak (points): -0.12</title><circle class="hit" cx="187.632" cy="179.875" r="8"/><circle class="s2h" cx="187.632" cy="179.875" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s1-k20
+More contacts
+Pairs that lost contact: -48.00
+Change of Linear peak (points): -0.14</title><circle class="hit" cx="171.168" cy="180.371" r="8"/><circle class="s2h" cx="171.168" cy="180.371" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s1-k40
+More contacts
+Pairs that lost contact: -80.00
+Change of Linear peak (points): -0.38</title><circle class="hit" cx="146.08" cy="186.249" r="8"/><circle class="s2h" cx="146.08" cy="186.249" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s1-k80
+More contacts
+Pairs that lost contact: -125.00
+Change of Linear peak (points): -2.74</title><circle class="hit" cx="110.8" cy="244.678" r="8"/><circle class="s2h" cx="110.8" cy="244.678" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s2-k10
+More contacts
+Pairs that lost contact: -29.00
+Change of Linear peak (points): +0.06</title><circle class="hit" cx="186.064" cy="175.337" r="8"/><circle class="s2h" cx="186.064" cy="175.337" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s2-k20
+More contacts
+Pairs that lost contact: -48.00
+Change of Linear peak (points): -0.16</title><circle class="hit" cx="171.168" cy="180.694" r="8"/><circle class="s2h" cx="171.168" cy="180.694" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s2-k40
+More contacts
+Pairs that lost contact: -75.00
+Change of Linear peak (points): -0.15</title><circle class="hit" cx="150" cy="180.47" r="8"/><circle class="s2h" cx="150" cy="180.47" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s2-k80
+More contacts
+Pairs that lost contact: -119.00
+Change of Linear peak (points): -2.08</title><circle class="hit" cx="115.504" cy="228.384" r="8"/><circle class="s2h" cx="115.504" cy="228.384" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s3-k10
+More contacts
+Pairs that lost contact: -28.00
+Change of Linear peak (points): +0.08</title><circle class="hit" cx="186.848" cy="174.866" r="8"/><circle class="s2h" cx="186.848" cy="174.866" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s3-k20
+More contacts
+Pairs that lost contact: -48.00
+Change of Linear peak (points): -0.03</title><circle class="hit" cx="171.168" cy="177.643" r="8"/><circle class="s2h" cx="171.168" cy="177.643" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s3-k40
+More contacts
+Pairs that lost contact: -77.00
+Change of Linear peak (points): -0.96</title><circle class="hit" cx="148.432" cy="200.608" r="8"/><circle class="s2h" cx="148.432" cy="200.608" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-more-contacts-s3-k80
+More contacts
+Pairs that lost contact: -119.00
+Change of Linear peak (points): -2.10</title><circle class="hit" cx="115.504" cy="228.93" r="8"/><circle class="s2h" cx="115.504" cy="228.93" r="4"/></g></svg><figcaption>Contact arms: +0.0116 points per pair that lost contact (r 0.85); +0.0124 over the fewer-contacts arm alone.</figcaption></figure>
+<figure><svg width="460" viewBox="0 0 460 320" role="img" aria-label="Direction error changes, contacts held"><text class="title" x="52" y="14">Direction error changes, contacts held</text><line class="grid" x1="52" x2="444" y1="276" y2="276"/><text x="46" y="280" text-anchor="end">-2</text><line class="zero" x1="52" x2="444" y1="226.4" y2="226.4"/><text x="46" y="230.4" text-anchor="end">0</text><line class="grid" x1="52" x2="444" y1="176.8" y2="176.8"/><text x="46" y="180.8" text-anchor="end">2</text><line class="grid" x1="52" x2="444" y1="127.2" y2="127.2"/><text x="46" y="131.2" text-anchor="end">4</text><line class="grid" x1="52" x2="444" y1="77.6" y2="77.6"/><text x="46" y="81.6" text-anchor="end">6</text><line class="grid" x1="52" x2="444" y1="28" y2="28"/><text x="46" y="32" text-anchor="end">8</text><text x="52" y="292" text-anchor="middle">-10</text><text x="130.4" y="292" text-anchor="middle">-5</text><line class="zero" x1="208.8" x2="208.8" y1="28" y2="276"/><text x="208.8" y="292" text-anchor="middle">0</text><text x="287.2" y="292" text-anchor="middle">5</text><text x="365.6" y="292" text-anchor="middle">10</text><text x="444" y="292" text-anchor="middle">15</text><line class="axis" x1="52" x2="444" y1="276" y2="276"/><text x="248" y="314" text-anchor="middle">Change of direction error (deg)</text><text transform="translate(12,152) rotate(-90)" text-anchor="middle">Change of Linear peak (points)</text><line class="fit" x1="52" x2="444" y1="328.531" y2="54.7575"/><g class="pt"><title>fixed-n0-t1-raise-direction-s1-k10
+Raise direction
+Change of direction error (deg): +2.59
+Change of Linear peak (points): +1.43</title><circle class="hit" cx="249.486" cy="190.986" r="8"/><circle class="s1" cx="249.486" cy="190.986" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s1-k20
+Raise direction
+Change of direction error (deg): +4.51
+Change of Linear peak (points): +2.08</title><circle class="hit" cx="279.456" cy="174.89" r="8"/><circle class="s1" cx="279.456" cy="174.89" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s1-k40
+Raise direction
+Change of direction error (deg): +7.31
+Change of Linear peak (points): +3.38</title><circle class="hit" cx="323.357" cy="142.477" r="8"/><circle class="s1" cx="323.357" cy="142.477" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s1-k80
+Raise direction
+Change of direction error (deg): +11.71
+Change of Linear peak (points): +5.48</title><circle class="hit" cx="392.472" cy="90.5704" r="8"/><circle class="s1" cx="392.472" cy="90.5704" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s2-k10
+Raise direction
+Change of direction error (deg): +2.51
+Change of Linear peak (points): +0.85</title><circle class="hit" cx="248.177" cy="205.295" r="8"/><circle class="s1" cx="248.177" cy="205.295" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s2-k20
+Raise direction
+Change of direction error (deg): +4.47
+Change of Linear peak (points): +2.08</title><circle class="hit" cx="278.869" cy="174.791" r="8"/><circle class="s1" cx="278.869" cy="174.791" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s2-k40
+Raise direction
+Change of direction error (deg): +7.26
+Change of Linear peak (points): +3.04</title><circle class="hit" cx="322.582" cy="151.082" r="8"/><circle class="s1" cx="322.582" cy="151.082" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s2-k80
+Raise direction
+Change of direction error (deg): +11.77
+Change of Linear peak (points): +5.68</title><circle class="hit" cx="393.385" cy="85.536" r="8"/><circle class="s1" cx="393.385" cy="85.536" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s3-k10
+Raise direction
+Change of direction error (deg): +2.50
+Change of Linear peak (points): +1.28</title><circle class="hit" cx="247.925" cy="194.557" r="8"/><circle class="s1" cx="247.925" cy="194.557" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s3-k20
+Raise direction
+Change of direction error (deg): +4.40
+Change of Linear peak (points): +2.00</title><circle class="hit" cx="277.825" cy="176.75" r="8"/><circle class="s1" cx="277.825" cy="176.75" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s3-k40
+Raise direction
+Change of direction error (deg): +7.44
+Change of Linear peak (points): +3.22</title><circle class="hit" cx="325.456" cy="146.618" r="8"/><circle class="s1" cx="325.456" cy="146.618" r="4"/></g><g class="pt"><title>fixed-n0-t1-raise-direction-s3-k80
+Raise direction
+Change of direction error (deg): +11.75
+Change of Linear peak (points): +5.77</title><circle class="hit" cx="392.993" cy="83.2544" r="8"/><circle class="s1" cx="392.993" cy="83.2544" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s1-k10
+Raise direction
+Change of direction error (deg): +2.46
+Change of Linear peak (points): +0.69</title><circle class="hit" cx="247.384" cy="209.263" r="8"/><circle class="s1" cx="247.384" cy="209.263" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s1-k20
+Raise direction
+Change of direction error (deg): +4.45
+Change of Linear peak (points): +1.92</title><circle class="hit" cx="278.527" cy="178.908" r="8"/><circle class="s1" cx="278.527" cy="178.908" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s1-k40
+Raise direction
+Change of direction error (deg): +7.70
+Change of Linear peak (points): +3.72</title><circle class="hit" cx="329.567" cy="134.094" r="8"/><circle class="s1" cx="329.567" cy="134.094" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s1-k80
+Raise direction
+Change of direction error (deg): +12.45
+Change of Linear peak (points): +5.94</title><circle class="hit" cx="403.955" cy="78.9888" r="8"/><circle class="s1" cx="403.955" cy="78.9888" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s2-k10
+Raise direction
+Change of direction error (deg): +2.56
+Change of Linear peak (points): +0.96</title><circle class="hit" cx="248.866" cy="202.592" r="8"/><circle class="s1" cx="248.866" cy="202.592" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s2-k20
+Raise direction
+Change of direction error (deg): +4.50
+Change of Linear peak (points): +2.18</title><circle class="hit" cx="279.379" cy="172.237" r="8"/><circle class="s1" cx="279.379" cy="172.237" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s2-k40
+Raise direction
+Change of direction error (deg): +7.68
+Change of Linear peak (points): +3.73</title><circle class="hit" cx="329.149" cy="133.871" r="8"/><circle class="s1" cx="329.149" cy="133.871" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s2-k80
+Raise direction
+Change of direction error (deg): +12.21
+Change of Linear peak (points): +5.46</title><circle class="hit" cx="400.179" cy="91.0416" r="8"/><circle class="s1" cx="400.179" cy="91.0416" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s3-k10
+Raise direction
+Change of direction error (deg): +2.30
+Change of Linear peak (points): +1.05</title><circle class="hit" cx="244.897" cy="200.385" r="8"/><circle class="s1" cx="244.897" cy="200.385" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s3-k20
+Raise direction
+Change of direction error (deg): +4.34
+Change of Linear peak (points): +2.07</title><circle class="hit" cx="276.774" cy="175.114" r="8"/><circle class="s1" cx="276.774" cy="175.114" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s3-k40
+Raise direction
+Change of direction error (deg): +7.64
+Change of Linear peak (points): +3.88</title><circle class="hit" cx="328.589" cy="130.275" r="8"/><circle class="s1" cx="328.589" cy="130.275" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-raise-direction-s3-k80
+Raise direction
+Change of direction error (deg): +12.01
+Change of Linear peak (points): +5.39</title><circle class="hit" cx="397.128" cy="92.6784" r="8"/><circle class="s1" cx="397.128" cy="92.6784" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s1-k10
+Raise direction
+Change of direction error (deg): +2.59
+Change of Linear peak (points): +1.40</title><circle class="hit" cx="249.366" cy="191.581" r="8"/><circle class="s1" cx="249.366" cy="191.581" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s1-k20
+Raise direction
+Change of direction error (deg): +4.48
+Change of Linear peak (points): +2.43</title><circle class="hit" cx="278.977" cy="166.186" r="8"/><circle class="s1" cx="278.977" cy="166.186" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s1-k40
+Raise direction
+Change of direction error (deg): +7.55
+Change of Linear peak (points): +4.27</title><circle class="hit" cx="327.214" cy="120.529" r="8"/><circle class="s1" cx="327.214" cy="120.529" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s1-k80
+Raise direction
+Change of direction error (deg): +12.77
+Change of Linear peak (points): +6.02</title><circle class="hit" cx="408.972" cy="77.1536" r="8"/><circle class="s1" cx="408.972" cy="77.1536" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s2-k10
+Raise direction
+Change of direction error (deg): +2.50
+Change of Linear peak (points): +1.07</title><circle class="hit" cx="248.022" cy="199.963" r="8"/><circle class="s1" cx="248.022" cy="199.963" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s2-k20
+Raise direction
+Change of direction error (deg): +4.43
+Change of Linear peak (points): +2.30</title><circle class="hit" cx="278.333" cy="169.41" r="8"/><circle class="s1" cx="278.333" cy="169.41" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s2-k40
+Raise direction
+Change of direction error (deg): +7.46
+Change of Linear peak (points): +4.18</title><circle class="hit" cx="325.809" cy="122.736" r="8"/><circle class="s1" cx="325.809" cy="122.736" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s2-k80
+Raise direction
+Change of direction error (deg): +12.63
+Change of Linear peak (points): +6.46</title><circle class="hit" cx="406.868" cy="66.192" r="8"/><circle class="s1" cx="406.868" cy="66.192" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s3-k10
+Raise direction
+Change of direction error (deg): +2.46
+Change of Linear peak (points): +1.16</title><circle class="hit" cx="247.348" cy="197.731" r="8"/><circle class="s1" cx="247.348" cy="197.731" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s3-k20
+Raise direction
+Change of direction error (deg): +4.42
+Change of Linear peak (points): +2.01</title><circle class="hit" cx="278.054" cy="176.502" r="8"/><circle class="s1" cx="278.054" cy="176.502" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s3-k40
+Raise direction
+Change of direction error (deg): +7.57
+Change of Linear peak (points): +4.46</title><circle class="hit" cx="327.554" cy="115.718" r="8"/><circle class="s1" cx="327.554" cy="115.718" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-raise-direction-s3-k80
+Raise direction
+Change of direction error (deg): +12.69
+Change of Linear peak (points): +6.35</title><circle class="hit" cx="407.804" cy="68.9696" r="8"/><circle class="s1" cx="407.804" cy="68.9696" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s1-k10
+Lower direction
+Change of direction error (deg): -0.44
+Change of Linear peak (points): -0.09</title><circle class="hit" cx="201.901" cy="228.533" r="8"/><circle class="s1h" cx="201.901" cy="228.533" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s1-k19
+Lower direction
+Change of direction error (deg): -0.71
+Change of Linear peak (points): -0.09</title><circle class="hit" cx="197.645" cy="228.682" r="8"/><circle class="s1h" cx="197.645" cy="228.682" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s2-k10
+Lower direction
+Change of direction error (deg): -0.44
+Change of Linear peak (points): -0.21</title><circle class="hit" cx="201.88" cy="231.558" r="8"/><circle class="s1h" cx="201.88" cy="231.558" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s2-k19
+Lower direction
+Change of direction error (deg): -0.71
+Change of Linear peak (points): -0.09</title><circle class="hit" cx="197.645" cy="228.682" r="8"/><circle class="s1h" cx="197.645" cy="228.682" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s3-k10
+Lower direction
+Change of direction error (deg): -0.47
+Change of Linear peak (points): -0.21</title><circle class="hit" cx="201.446" cy="231.484" r="8"/><circle class="s1h" cx="201.446" cy="231.484" r="4"/></g><g class="pt"><title>fixed-n0-t1-lower-direction-s3-k19
+Lower direction
+Change of direction error (deg): -0.71
+Change of Linear peak (points): -0.09</title><circle class="hit" cx="197.645" cy="228.682" r="8"/><circle class="s1h" cx="197.645" cy="228.682" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s1-k10
+Lower direction
+Change of direction error (deg): -0.89
+Change of Linear peak (points): -0.26</title><circle class="hit" cx="194.895" cy="232.848" r="8"/><circle class="s1h" cx="194.895" cy="232.848" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s1-k20
+Lower direction
+Change of direction error (deg): -1.50
+Change of Linear peak (points): -0.32</title><circle class="hit" cx="185.336" cy="234.262" r="8"/><circle class="s1h" cx="185.336" cy="234.262" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s1-k40
+Lower direction
+Change of direction error (deg): -2.11
+Change of Linear peak (points): -0.68</title><circle class="hit" cx="175.74" cy="243.165" r="8"/><circle class="s1h" cx="175.74" cy="243.165" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s1-k53
+Lower direction
+Change of direction error (deg): -2.52
+Change of Linear peak (points): -0.62</title><circle class="hit" cx="169.249" cy="241.677" r="8"/><circle class="s1h" cx="169.249" cy="241.677" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s2-k10
+Lower direction
+Change of direction error (deg): -0.89
+Change of Linear peak (points): -0.32</title><circle class="hit" cx="194.785" cy="234.286" r="8"/><circle class="s1h" cx="194.785" cy="234.286" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s2-k20
+Lower direction
+Change of direction error (deg): -1.47
+Change of Linear peak (points): -0.36</title><circle class="hit" cx="185.761" cy="235.452" r="8"/><circle class="s1h" cx="185.761" cy="235.452" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s2-k40
+Lower direction
+Change of direction error (deg): -2.10
+Change of Linear peak (points): -0.83</title><circle class="hit" cx="175.943" cy="247.009" r="8"/><circle class="s1h" cx="175.943" cy="247.009" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s2-k54
+Lower direction
+Change of direction error (deg): -2.46
+Change of Linear peak (points): -0.53</title><circle class="hit" cx="170.291" cy="239.618" r="8"/><circle class="s1h" cx="170.291" cy="239.618" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s3-k10
+Lower direction
+Change of direction error (deg): -0.89
+Change of Linear peak (points): -0.32</title><circle class="hit" cx="194.785" cy="234.286" r="8"/><circle class="s1h" cx="194.785" cy="234.286" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s3-k20
+Lower direction
+Change of direction error (deg): -1.58
+Change of Linear peak (points): -0.51</title><circle class="hit" cx="183.961" cy="239.147" r="8"/><circle class="s1h" cx="183.961" cy="239.147" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s3-k40
+Lower direction
+Change of direction error (deg): -2.30
+Change of Linear peak (points): -0.70</title><circle class="hit" cx="172.78" cy="243.834" r="8"/><circle class="s1h" cx="172.78" cy="243.834" r="4"/></g><g class="pt"><title>fixed-n0p2-t0-s3-lower-direction-s3-k54
+Lower direction
+Change of direction error (deg): -2.46
+Change of Linear peak (points): -0.53</title><circle class="hit" cx="170.291" cy="239.618" r="8"/><circle class="s1h" cx="170.291" cy="239.618" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s1-k10
+Lower direction
+Change of direction error (deg): -1.21
+Change of Linear peak (points): -0.37</title><circle class="hit" cx="189.808" cy="235.551" r="8"/><circle class="s1h" cx="189.808" cy="235.551" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s1-k20
+Lower direction
+Change of direction error (deg): -2.16
+Change of Linear peak (points): -0.59</title><circle class="hit" cx="174.95" cy="241.057" r="8"/><circle class="s1h" cx="174.95" cy="241.057" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s1-k40
+Lower direction
+Change of direction error (deg): -3.48
+Change of Linear peak (points): -1.38</title><circle class="hit" cx="154.188" cy="260.698" r="8"/><circle class="s1h" cx="154.188" cy="260.698" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s1-k80
+Lower direction
+Change of direction error (deg): -4.96
+Change of Linear peak (points): -1.07</title><circle class="hit" cx="131.008" cy="252.936" r="8"/><circle class="s1h" cx="131.008" cy="252.936" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s2-k10
+Lower direction
+Change of direction error (deg): -1.20
+Change of Linear peak (points): -0.33</title><circle class="hit" cx="189.943" cy="234.559" r="8"/><circle class="s1h" cx="189.943" cy="234.559" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s2-k20
+Lower direction
+Change of direction error (deg): -2.16
+Change of Linear peak (points): -0.52</title><circle class="hit" cx="174.994" cy="239.222" r="8"/><circle class="s1h" cx="174.994" cy="239.222" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s2-k40
+Lower direction
+Change of direction error (deg): -3.58
+Change of Linear peak (points): -1.27</title><circle class="hit" cx="152.68" cy="257.946" r="8"/><circle class="s1h" cx="152.68" cy="257.946" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s2-k80
+Lower direction
+Change of direction error (deg): -5.37
+Change of Linear peak (points): -1.03</title><circle class="hit" cx="124.625" cy="251.82" r="8"/><circle class="s1h" cx="124.625" cy="251.82" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s3-k10
+Lower direction
+Change of direction error (deg): -1.24
+Change of Linear peak (points): -0.41</title><circle class="hit" cx="189.426" cy="236.494" r="8"/><circle class="s1h" cx="189.426" cy="236.494" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s3-k20
+Lower direction
+Change of direction error (deg): -2.16
+Change of Linear peak (points): -0.70</title><circle class="hit" cx="174.897" cy="243.735" r="8"/><circle class="s1h" cx="174.897" cy="243.735" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s3-k40
+Lower direction
+Change of direction error (deg): -3.66
+Change of Linear peak (points): -1.15</title><circle class="hit" cx="151.444" cy="254.92" r="8"/><circle class="s1h" cx="151.444" cy="254.92" r="4"/></g><g class="pt"><title>fixed-n0p4-t0-s4-lower-direction-s3-k80
+Lower direction
+Change of direction error (deg): -5.17
+Change of Linear peak (points): -1.11</title><circle class="hit" cx="127.766" cy="253.903" r="8"/><circle class="s1h" cx="127.766" cy="253.903" r="4"/></g></svg><figcaption>Direction arms: +0.442 points per degree (r 0.99); +0.489 over the raise arm alone.</figcaption></figure></div>
+<h2>Rates</h2><p>Per degree of direction error and per pair that lost contact. The earlier rates come from the 275 layouts of <code>../swap-test/</code>, where the two changes went together (r 0.88); the others from this test.</p><div class="table-wrap"><table><tr><th>Overlap</th><th>Earlier, joint fit: per degree</th><th>Here, direction arms</th><th>Here, all layouts</th><th>Earlier, joint fit: per pair</th><th>Here, contact arms</th><th>Here, all layouts</th><th>R squared, all layouts</th></tr>
+<tr><td>Linear overlap, peak</td><td>+0.346</td><td>+0.442</td><td>+0.447</td><td>+0.0189</td><td>+0.0116</td><td>+0.0111</td><td>0.911</td></tr>
+<tr><td>Linear overlap, mean over frames</td><td>+0.170</td><td>+0.265</td><td>+0.265</td><td>+0.0182</td><td>+0.0104</td><td>+0.0103</td><td>0.939</td></tr>
+<tr><td>Forsch overlap, peak</td><td>+0.278</td><td>+0.417</td><td>+0.420</td><td>+0.0195</td><td>+0.0084</td><td>+0.0080</td><td>0.882</td></tr>
+<tr><td>Forsch overlap, mean over frames</td><td>+0.121</td><td>+0.199</td><td>+0.198</td><td>+0.0125</td><td>+0.0064</td><td>+0.0063</td><td>0.924</td></tr>
+</table></div>
+<h2>Limits</h2><ul><li>Three starts and three seeds per arm; checkpoints of one run are not independent.</li><li>The direction arms keep the number of pairs in contact, not the pairs themselves.</li><li>The helping arms stop early from the better starts, so they move their measure less than the other arms do.</li><li>One grid, the NYU cells.</li></ul>
+<p class='muted'>Checks: direction error of make_contact_swaps.cjs and dir_mean of evaluate_layouts.py differ by at most 0.0e+00 degrees; pairs in contact and pairs_kept differ in 0 layouts.</p>
+</div></body></html>

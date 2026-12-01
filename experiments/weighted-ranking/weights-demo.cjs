@@ -35,13 +35,11 @@ const settings = [
 ];
 const describe = p => p.mode === 'nyu-fixed' ? `Noise ${p.noise}, Transform ${p.transform}`
   : `Noise ${p.noise}, Transform ${p.transform}, Shift ${p.shift}`;
-const scale = Collection.scale(results);
-console.log(`${values.mode}: ${results.length} layouts` +
-  (scale.constant.length ? `; constant, so not scored: ${scale.constant.join(', ')}` : ''));
+console.log(`${values.mode}: ${results.length} layouts`);
 console.log(['Weights', 'First', 'Parameters', 'Score', ...Collection.terms.map(term => term.label)].join(' | '));
 for (const [name, w] of settings) {
   const first = Collection.rank(results, w)[0], raw = Collection.termValues(first);
-  console.log([name, `Layout ${first.id}`, describe(first.parameters), Collection.score(first, w, scale).toFixed(3),
+  console.log([name, `Layout ${first.id}`, describe(first.parameters), Collection.score(first, w).toFixed(3),
     ...keys.map(key => key === 'statesSplit' ? raw[key] : raw[key].toFixed(3))].join(' | '));
 }
 const winners = new Set(settings.map(([, w]) => Collection.rank(results, w)[0].id));

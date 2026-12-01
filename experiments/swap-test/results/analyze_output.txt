@@ -1,0 +1,20 @@
+fixed-n0-t1        good   dir 30.22  lin peak 8.92 mean 5.32  forsch peak 12.53 mean 8.17
+   lower      swaps 80     d_dir  -2.97 d_move +0.043 d_adj +0.046 | lin peak +1.48 mean +1.40 | forsch peak +1.73 mean +0.94
+   lower-same swaps 40     d_dir  -1.73 d_move +0.002 d_adj +0.023 | lin peak +0.89 mean +0.75 | forsch peak +1.08 mean +0.59
+   raise      swaps 80     d_dir +23.49 d_move +0.051 d_adj +0.137 | lin peak +11.80 mean +7.13 | forsch peak +9.84 mean +4.96
+   random     swaps 80     d_dir  +9.10 d_move +0.059 d_adj +0.116 | lin peak +6.36 mean +4.26 | forsch peak +5.65 mean +3.13
+fixed-n0p2-t0-s3   medium dir 35.03  lin peak 11.54 mean 6.77  forsch peak 14.55 mean 9.05
+   lower      swaps 80     d_dir  -6.03 d_move +0.015 d_adj +0.015 | lin peak -1.04 mean -0.23 | forsch peak -0.73 mean -0.12
+   lower-same swaps 80     d_dir  -5.44 d_move +0.002 d_adj +0.007 | lin peak -1.24 mean -0.45 | forsch peak -0.61 mean -0.17
+   raise      swaps 80     d_dir +21.29 d_move +0.057 d_adj +0.127 | lin peak +10.63 mean +6.77 | forsch peak +9.20 mean +4.78
+   random     swaps 80     d_dir  +6.63 d_move +0.057 d_adj +0.096 | lin peak +4.77 mean +3.39 | forsch peak +4.23 mean +2.55
+fixed-n0p4-t0-s4   bad    dir 44.87  lin peak 17.28 mean 10.36  forsch peak 19.81 mean 11.80
+   lower      swaps 80     d_dir -10.53 d_move -0.001 d_adj -0.038 | lin peak -4.88 mean -2.74 | forsch peak -4.22 mean -1.91
+   lower-same swaps 80     d_dir -10.15 d_move -0.001 d_adj -0.031 | lin peak -4.76 mean -2.66 | forsch peak -4.11 mean -1.84
+   raise      swaps 80     d_dir +19.73 d_move +0.048 d_adj +0.098 | lin peak +9.89 mean +6.04 | forsch peak +9.06 mean +4.44
+   random     swaps 80     d_dir  +5.52 d_move +0.049 d_adj +0.085 | lin peak +2.85 mean +2.40 | forsch peak +1.98 mean +1.53
+linear_peak  per 10 deg: alone +4.76 (r 0.98)  held +3.24  by arm lower +5.32 lower-same +5.22 raise +4.96 random +6.74
+linear_mean  per 10 deg: alone +2.87 (r 0.97)  held +1.66  by arm lower +3.10 lower-same +3.01 raise +3.03 random +4.61
+forsch_peak  per 10 deg: alone +4.10 (r 0.96)  held +2.62  by arm lower +4.78 lower-same +4.59 raise +4.38 random +5.85
+forsch_mean  per 10 deg: alone +2.03 (r 0.96)  held +1.14  by arm lower +2.19 lower-same +2.09 raise +2.20 random +3.37
+max |dir_mean - manifest direction| 0.00e+00

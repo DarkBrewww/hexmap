@@ -1,0 +1,72 @@
+1. Agreement over 126 layouts, 10 metrics, 45 pairs
+   all layouts: 45 pairs positive, lowest +0.23, median +0.72
+   within a Noise level: 17 pairs at +0.2 or more, 25 between, 3 at -0.2 or less
+      States split  against Borders kept  -0.28 (levels -0.15 -0.46 -0.16 -0.36)
+      Direction     against States split  -0.26 (levels -0.51 -0.05 -0.45 -0.02)
+      States split  against Ortho-15      -0.22 (levels -0.51 -0.47 -0.14 +0.25)
+2. Share of variance: Noise / Transform within Noise / seed
+   loc_mean              76.5%  13.0%  10.5%
+   pairs_kept            95.1%   1.5%   3.4%
+   dir_mean              97.5%   1.3%   1.3%
+   states_split          72.2%  10.8%  17.0%
+   linear_overlap_peak   91.7%   3.7%   4.6%
+   means by Transform over the 36 layouts at Noise 0 and 0.05:
+      t 0    Location 3.01 Pairs kept 603.00 Direction 30.57 States split 13.50 | lin 9.26
+      t 0.2  Location 3.01 Pairs kept 608.33 Direction 30.32 States split 13.33 | lin 9.24
+      t 0.4  Location 3.02 Pairs kept 615.33 Direction 30.10 States split 15.00 | lin 9.22
+      t 0.6  Location 3.02 Pairs kept 613.50 Direction 30.12 States split 16.33 | lin 9.14
+      t 0.8  Location 3.02 Pairs kept 617.83 Direction 30.66 States split 12.17 | lin 9.19
+      t 1    Location 3.03 Pairs kept 610.50 Direction 30.58 States split 8.83 | lin 9.09
+3. Candidates on Location, Pairs kept, Direction, States split: 27 of 126 layouts; on all 10 metrics: 52
+   loc_mean             all 3.01 to 3.09 | candidates 3.01 to 3.03 | winners 3.01 to 3.03
+   pairs_kept           all 467.00 to 634.00 | candidates 580.00 to 634.00 | winners 590.00 to 634.00
+   dir_mean             all 29.66 to 45.90 | candidates 29.66 to 34.15 | winners 29.66 to 31.51
+   states_split         all 8.00 to 26.00 | candidates 8.00 to 17.00 | winners 8.00 to 16.00
+   linear_overlap_peak  all 8.85 to 17.28 | candidates 8.85 to 10.65 | winners 8.85 to 9.64
+   20000 weight sets: 15 different winners; top: fixed-n0-t0p8 29.8%, fixed-n0p05-t1-s4 26.4%, fixed-n0p05-t0 13.1%, fixed-n0p05-t0-s2 13.0%, fixed-n0p05-t1-s2 9.2%
+   overlap of the pick: median 9.19, 95th percentile 9.50, worst 9.64 | set lowest 8.85 median 9.73 highest 17.28
+   rank of the pick: median 23, worst 56 of 126; among the 10 lowest-overlap layouts for 39.5% of the weight sets
+   highest Noise of a winner: 0.1
+   equal weights: fixed-n0-t0p8, overlap 8.93 (rank 5)
+   Location      alone: fixed-n0p05-t0, overlap 9.19 (rank 23)
+   Pairs kept    alone: fixed-n0-t0p8, overlap 8.93 (rank 5)
+   Direction     alone: fixed-n0-t0p6, overlap 9.15 (rank 18)
+   States split  alone: fixed-n0p05-t1-s2, overlap 8.85 (rank 1)
+   generator's own terms (original_movement, adjacency, angle, states_split): 13 winners, overlap of the pick median 9.19 worst 9.64; equal weights fixed-n0-t0p8 8.93
+4. Pools
+   Noise 0 and 0.05         n  36 | equal weights: fixed-n0-t0p8        8.93 | 12 winners | same winner as in all 126:  44.7% | NYU wins 0.0%
+   Noise up to 0.1          n  66 | equal weights: fixed-n0-t0p8        8.93 | 15 winners | same winner as in all 126:  49.8% | NYU wins 0.0%
+   Noise up to 0.2          n  96 | equal weights: fixed-n0-t0p8        8.93 | 14 winners | same winner as in all 126:  77.8% | NYU wins 0.0%
+   All 126 layouts          n 126 | equal weights: fixed-n0-t0p8        8.93 | 15 winners | same winner as in all 126: 100.0% | NYU wins 0.0%
+   All 126 and the NYU map  n 127 | equal weights: fixed-n0-t0p8        8.93 | 15 winners | same winner as in all 126:  55.8% | NYU wins 1.2%
+5. Morph scores by group: count | Linear overlap peak | self-crossing peak Linear | Forsch | area change mean
+   District candidates, swap layouts and the NYU map  the NYU grid  405 | 8.9 to 27.4  | 36       | 11     | 1.138
+   County swap layouts from generator-default         one grid       34 | 8.9 to 25.9  | 26       | 9      | 0.564
+   County swap layouts from meulemans-nostates-p5-d5-s1 one grid       35 | 8.8 to 25.7  | 26       | 9      | 0.504
+   County swap layouts from meulemans-states-p5-d5-s1 one grid       37 | 9.8 to 27.1  | 26       | 9      | 0.501
+   The 7 district layouts of evidence/                5 grids         7 | 9.2 to 18.3  | 36 to 38 | 11     | 1.110 to 1.148
+   The 11 county layouts                              9 grids        11 | 8.6 to 18.7  | 26 to 27 | 9      | 0.501 to 0.608
+6. Layouts on different grids
+   The 7 district layouts of evidence/
+      fixed-n0-t0p6                  Location 3.02 Pairs kept 617 Direction 29.7 Roughness 1.30 States split 16 | lin 9.15 forsch 12.77 | candidate yes wins   0.0%
+      meulemans-nostates-p5-d5-s1    Location 3.16 Pairs kept 619 Direction 31.1 Roughness 1.43 States split 10 | lin 9.44 forsch 13.26 | candidate no  wins   0.0%
+      fixed-n0p1-t1                  Location 3.02 Pairs kept 623 Direction 31.5 Roughness 1.30 States split 11 | lin 9.58 forsch 13.66 | candidate no  wins   0.0%
+      meulemans-states-p5-d5-s1      Location 3.88 Pairs kept 610 Direction 33.9 Roughness 2.70 States split 0 | lin 9.70 forsch 12.98 | candidate yes wins   7.7%
+      gen-n0-t0p3-s10-none           Location 2.99 Pairs kept 633 Direction 30.8 Roughness 0.59 States split 8 | lin 9.81 forsch 14.60 | candidate yes wins  47.9%  <- equal weights
+      gen-n0p05-t1-s40-y             Location 2.68 Pairs kept 637 Direction 29.8 Roughness 1.15 States split 10 | lin 10.00 forsch 14.60 | candidate yes wins  43.5%
+      NYU                            Location 3.54 Pairs kept 476 Direction 54.7 Roughness 1.30 States split 1 | lin 18.26 forsch 21.14 | candidate yes wins   1.0%
+      lowest overlap fixed-n0-t0p6 wins 0.0%; mean overlap of the pick 9.97; Spearman direction-overlap +0.43
+      without NYU: Spearman direction-overlap +0.09 over 6 layouts
+   The 11 county layouts
+      county-n0-t0p5                 Location 4.97 Pairs kept 6085 Direction 25.2 Roughness 0.69 States split 9 | lin 8.63 forsch 10.69 | candidate yes wins   0.1%
+      meulemans-nostates-p5-d5-s1    Location 5.06 Pairs kept 6058 Direction 25.6 Roughness 1.32 States split 12 | lin 8.85 forsch 10.16 | candidate no  wins   0.0%
+      county-n0-t0                   Location 5.08 Pairs kept 6070 Direction 25.6 Roughness 0.70 States split 9 | lin 8.86 forsch 11.12 | candidate no  wins   0.0%
+      county-n0-t1                   Location 4.85 Pairs kept 6170 Direction 25.2 Roughness 0.71 States split 7 | lin 8.94 forsch 10.92 | candidate yes wins  67.6%  <- equal weights
+      county-n0p2-t1                 Location 4.88 Pairs kept 5899 Direction 27.4 Roughness 0.71 States split 9 | lin 9.91 forsch 11.67 | candidate no  wins   0.0%
+      meulemans-states-p5-d5-s1      Location 4.58 Pairs kept 6009 Direction 27.8 Roughness 2.24 States split 0 | lin 10.02 forsch 11.13 | candidate yes wins  32.3%
+      county-n0p2-t0p5               Location 4.99 Pairs kept 5824 Direction 27.8 Roughness 0.70 States split 16 | lin 10.07 forsch 12.02 | candidate no  wins   0.0%
+      county-n0p2-t0                 Location 5.08 Pairs kept 5792 Direction 28.1 Roughness 0.70 States split 11 | lin 10.18 forsch 12.22 | candidate no  wins   0.0%
+      county-n0p4-t1                 Location 4.95 Pairs kept 5058 Direction 35.1 Roughness 0.73 States split 25 | lin 14.58 forsch 15.83 | candidate no  wins   0.0%
+      county-n0p4-t0p5               Location 5.03 Pairs kept 4859 Direction 36.8 Roughness 0.71 States split 31 | lin 16.18 forsch 17.52 | candidate no  wins   0.0%
+      county-n0p4-t0                 Location 5.11 Pairs kept 4530 Direction 39.7 Roughness 0.70 States split 27 | lin 18.66 forsch 19.88 | candidate no  wins   0.0%
+      lowest overlap county-n0-t0p5 wins 0.1%; mean overlap of the pick 9.29; Spearman direction-overlap +0.94

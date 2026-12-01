@@ -170,25 +170,32 @@ test('Seeded full-map generation is exactly repeatable', () => {
 test('Actual app score/ranking matches independent arithmetic, zero weights and stable ties', () => {
   // Execute only the pure ranking functions from the app, not the browser UI.
   const source = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
-  const scaleSource = source.match(/  function batchScale\(\) \{[^\n]+\}/)?.[0];
-  const scoreSource = source.match(/  function score\(result, scale\) \{[^\n]+\}/)?.[0];
+  const scoreSource = source.match(/  function score\(result\) \{[^\n]+\}/)?.[0];
   const sortedSource = source.match(/  function sortedResults\(\) \{[^\n]+\}/)?.[0];
-  assert.ok(scaleSource && scoreSource && sortedSource, 'Ranking functions changed; update the integration harness.');
+  assert.ok(scoreSource && sortedSource, 'Ranking functions changed; update the integration harness.');
+  // Independent reference values: the mean distance between two districts, a quarter turn, and
+  // the number of states that can split.
+  let distance = 0, pairs = 0;
+  data.regions.forEach((a, i) => data.regions.slice(i + 1).forEach(b => { distance += Math.hypot(a.center[0] - b.center[0], a.center[1] - b.center[1]); pairs++; }));
+  const stateSizes = {};
+  for (const region of data.regions) stateSizes[region.state] = (stateSizes[region.state] || 0) + 1;
+  const splittable = Object.values(stateSizes).filter(size => size > 1).length;
+  const scaled = {
+    originalMovement: result => termValue.originalMovement(result) / (distance / pairs / result.referenceStep),
+    adjacency: result => termValue.adjacency(result),
+    angle: result => termValue.angle(result) / (Math.PI / 2),
+    roughness: result => termValue.roughness(result) / (1 + termValue.roughness(result)),
+    statesSplit: result => termValue.statesSplit(result) / splittable
+  };
   const one = Object.fromEntries(termKeys.map(key => [key, 1]));
   for (const weights of [one, {originalMovement: .2, adjacency: 9, angle: .5, roughness: 0, statesSplit: 3}, Object.fromEntries(termKeys.map(key => [key, 0]))]) {
     const state = {weights, results: [...defaultResults].reverse()};
-    const observed = vm.runInNewContext(`${scaleSource}\n${scoreSource}\n${sortedSource}\nconst scale = batchScale(); sortedResults().map(result => ({index:result.index, cost:score(result, scale)}));`, {state, Collection});
-    // Independent arithmetic: min-max over the batch, then the weighted mean of the varying terms.
-    const range = Object.fromEntries(termKeys.map(key => {
-      const all = state.results.map(termValue[key]);
-      return [key, [Math.min(...all), Math.max(...all)]];
-    }));
+    const observed = vm.runInNewContext(`${scoreSource}\n${sortedSource}\nsortedResults().map(result => ({index:result.index, cost:score(result)}));`, {state, Collection});
+    // Independent arithmetic: every term on its fixed scale, then the weighted mean.
     const independent = state.results.map(result => {
       let sum = 0, weightSum = 0;
       for (const key of termKeys) {
-        const [low, high] = range[key];
-        if (high === low) continue;
-        sum += weights[key] * (termValue[key](result) - low) / (high - low);
+        sum += weights[key] * scaled[key](result);
         weightSum += weights[key];
       }
       return {index: result.index, cost: weightSum ? sum / weightSum : 0};
@@ -199,6 +206,37 @@ test('Actual app score/ranking matches independent arithmetic, zero weights and 
       assert.ok(result.cost >= 0 && result.cost <= 1);
     });
     if (Object.values(weights).every(weight => weight === 0)) assert.deepEqual(Array.from(observed, result => result.index), defaultResults.map(result => result.index));
+  }
+});
+test('A layout scores the same alone, in its batch and next to the original NYU layout', () => {
+  const weights = {originalMovement: 1, adjacency: 2, angle: 3, roughness: 1, statesSplit: .5};
+  const alone = defaultResults.map(result => Collection.score(result, weights));
+  const fixed = Jobs.runOne(data, {mode: 'nyu-fixed', noise: 0, transform: 1, seed: 42}), nyu = Jobs.originalNyu(data);
+  // Every layout of the map has the same reference values, on any grid.
+  for (const result of [...defaultResults, fixed]) assert.deepEqual(result.scoreReference, nyu.scoreReference);
+  const order = Collection.rank(defaultResults, weights).map(result => result.index);
+  const mixed = Collection.rank([{...nyu, id: 'nyu', index: -1}, ...defaultResults, {...fixed, id: 'fixed', index: 999}], weights);
+  assert.deepEqual(mixed.map(result => result.index).filter(index => index >= 0 && index < 999), order);
+  assert.deepEqual(defaultResults.map(result => Collection.score(result, weights)), alone);
+});
+test('The reference values are about what random assignments give', () => {
+  const nyu = Jobs.originalNyu(data), reference = nyu.scoreReference, n = data.regions.length, runs = 40;
+  let seed = 1;
+  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const mean = {originalMovement: 0, adjacency: 0, angle: 0, statesSplit: 0};
+  for (let run = 0; run < runs; run++) {
+    const order = data.regions.map((_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const cells = data.regions.map((region, i) => ({...nyu.cells[order[i]], id: String(region.id)}));
+    const evaluation = Engine.evaluate(fullGroup, cells, data.regions.map(region => region.center), nyu.step, nyu.referenceStep);
+    mean.originalMovement += cells.reduce((sum, cell, i) => sum + Math.hypot(cell.x - data.regions[i].center[0], cell.y - data.regions[i].center[1]), 0) / n / nyu.referenceStep / runs;
+    mean.adjacency += evaluation.metrics.adjacency / runs;
+    mean.angle += evaluation.metrics.angle / runs;
+    mean.statesSplit += Jobs.stateStructure(data.regions, cells).statesSplit.length / runs;
+  }
+  for (const key of Object.keys(mean)) {
+    const ratio = mean[key] / reference[key];
+    assert.ok(ratio > 0.95 && ratio < 1.05, `${key}: random assignments give ${mean[key]}, the reference is ${reference[key]}`);
   }
 });
 if (values.full) test('288-combination regression reports explicit rejections and validates every accepted layout', () => {

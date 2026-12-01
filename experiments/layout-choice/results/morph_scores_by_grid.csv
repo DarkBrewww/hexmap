@@ -1,0 +1,7 @@
+layouts,grid,count,linear_overlap_peak,linear_self_crossing_peak,forsch_self_crossing_peak,area_change_mean
+"District candidates, swap layouts and the NYU map",the NYU grid,405,8.9 to 27.4,36,11,1.138
+County swap layouts from generator-default,one grid,34,8.9 to 25.9,26,9,0.564
+County swap layouts from meulemans-nostates-p5-d5-s1,one grid,35,8.8 to 25.7,26,9,0.504
+County swap layouts from meulemans-states-p5-d5-s1,one grid,37,9.8 to 27.1,26,9,0.501
+The 7 district layouts of evidence/,5 grids,7,9.2 to 18.3,36 to 38,11,1.110 to 1.148
+The 11 county layouts,9 grids,11,8.6 to 18.7,26 to 27,9,0.501 to 0.608

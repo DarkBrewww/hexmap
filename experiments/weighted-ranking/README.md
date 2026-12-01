@@ -4,6 +4,8 @@ A browser application for generating, ranking, and comparing hexagonal layouts o
 
 This folder is a copy of `hex-layouts/` with a different ranking score. Generation is unchanged: the same parameters produce the same layouts as `hex-layouts/`. The copy has no data of its own: the page loads `hex-layouts/data.js` and the tests read `hex-layouts/data.json`.
 
+**Which folder to use.** This folder holds the current score: every metric is on a fixed scale, so a layout's score does not depend on the other layouts in the batch. Use it for ranking. `../weighted-ranking-original/` holds the earlier score, which rescales every metric from 0 to 1 within the batch; it is kept to reproduce rankings made with that score and to compare the two rules. The layouts and their raw metrics are the same in both.
+
 ## Differences from `hex-layouts/`
 
 | | `hex-layouts/` | This copy |
@@ -11,10 +13,10 @@ This folder is a copy of `hex-layouts/` with a different ranking score. Generati
 | Scored metrics | Distance, Adjacency, Orientation, Roughness | Original movement, Adjacency, Orientation, Roughness, States split |
 | Distance | Scored | Shown in the comparison table, not scored |
 | States split | Not computed | Computed for every layout and the NYU reference |
-| Score | Sum of weight x raw metric | Each metric rescaled to 0-1 within the batch, then the weighted mean |
+| Score | Sum of weight x raw metric | Each metric on a fixed scale (0 ideal, 1 about a random assignment), then the weighted mean |
 | Export | `metrics`, `weightedCost`, four `weights` | Adds `stateMetrics` per candidate and a file-level `scoring` block; five `weights`. The morph viewer imports it unchanged. |
 
-Files that differ from `hex-layouts/`: `jobs.js`, `collection.js`, `app.js`, `index.html`, `collection-tests.cjs`, `integration-tests.cjs`, `export-integration-tests.cjs`, and this README. New files: `state-structure-tests.cjs` and `weights-demo.cjs`. `engine.js`, `worker.js` and `style.css` are identical. `engine-tests.cjs` and `fixed-target-tests.cjs` differ only in where they read the data from. The data snapshots and `prepare-data.mjs` are not copied.
+Files that differ from `hex-layouts/`: `jobs.js`, `collection.js`, `app.js`, `index.html`, `collection-tests.cjs`, `integration-tests.cjs`, `export-integration-tests.cjs`, and this README. New files: `state-structure-tests.cjs`, `weights-demo.cjs` and `scale-check.cjs`. `engine.js`, `worker.js` and `style.css` are identical. `engine-tests.cjs` and `fixed-target-tests.cjs` differ only in where they read the data from. The data snapshots and `prepare-data.mjs` are not copied.
 
 ## Requirements and usage
 
@@ -76,14 +78,23 @@ All five scored metrics are lower-is-better and include all 436 districts.
 
 **Distance** is reported but not scored: mean distance from transformed centroids to assigned cell centers, divided by the same reference step. It excludes the movement introduced by Transform itself, and the original NYU reference uses untransformed geographic centers, so it is not like-for-like between the reference and the candidates.
 
-The score is relative to a pool of layouts:
+The score puts every metric on a fixed scale, where 0 is ideal and 1 is about what a random assignment gives:
 
-- Each metric is rescaled over the pool: 0 is the best value in the pool and 1 the worst (min-max). The raw units of the metrics therefore do not decide their influence.
-- The score is the weighted mean of the rescaled values, so a candidate's score lies between 0 and 1.
-- A metric that is constant in the pool, such as Roughness on the fixed NYU grid, cannot be rescaled and is left out. The page names such metrics under the weights.
-- The pool for the layout cards is the current batch. The original NYU reference is scored on that scale without being part of it, so it does not change the candidates' scores, and its own score can fall below 0 or above 1.
-- Saved layouts form their own pool and are rescaled against each other, whichever batches they came from. A saved layout's score can differ from its score in its batch.
-- Scores from different pools are not comparable.
+| Metric | Scaled as | Reference on this map |
+| --- | --- | --- |
+| Original movement | Divided by the mean distance between two districts. | 13.14 reference steps |
+| Adjacency | As it is: a share between 0 and 1. | 1 |
+| Orientation | Divided by a quarter turn. | 1.571 radians |
+| Roughness `r` | `r / (1 + r)`: the outline's excess over a circle as a share of the outline. | none |
+| States split | Divided by the number of states with two or more districts. | 44 |
+
+- The score is the weighted mean of the scaled values. Lower is better.
+- The reference values come from the map alone (`scoreReference` in `jobs.js`). A layout's score is the same in every batch, in the saved group and next to the original NYU reference, and it does not change when layouts are added or removed.
+- Over 200 random assignments on the NYU cells, the four referenced metrics average 13.0 reference steps, 0.986, 1.567 radians and 43.9 states. So 1 is close to a random assignment.
+- The scaled metrics do not span the same range. Among 126 layouts on the NYU grid, States split spans 0.18 to 0.59, Orientation 0.34 to 0.53, Adjacency 0.42 to 0.57 and Original movement 0.251 to 0.257. With equal weights, the metrics with a wider range decide more. The weights are there to change that.
+- Roughness is the same for every layout on the fixed NYU grid. It adds the same amount to each of them and does not change their order.
+
+The earlier score, kept in `../weighted-ranking-original/`, rescales each metric from 0 (best layout in the batch) to 1 (worst). The ranking then depends on which layouts are in the batch. `node scale-check.cjs` runs both rules on stored layouts (`scale-check-output.txt`): among the 126 layouts, adding the NYU map changed the first-ranked layout for 45% of 20,000 random weight sets under the earlier rule, and for none under this one.
 
 A lower score alone does not establish better geographic fidelity. Ranking weights apply after assignment; they do not change the Hungarian objective or optimize the metrics jointly.
 
@@ -100,7 +111,7 @@ A lower score alone does not establish better geographic fidelity. Ranking weigh
 
 Saving and checking for partial export are separate actions. Saved candidates are independent snapshots and survive mode changes or new generation batches. They are held in memory and are cleared when the page is reloaded. Export them before leaving the page.
 
-Exports use `hex-layout-lab-v2` and contain district assignments, grid geometry, parameters, metrics, and source metadata. Each candidate also carries `stateMetrics.statesSplit` (the list of split states) and `weightedCost` (its score); the file-level `scoring` block records the pool, its size, and each metric's minimum and maximum. They can be imported by Hexmap Morph Comparison without changing their coordinates. The saved collection is limited to 512 candidates; exports larger than 64 MiB are rejected to match the morph viewer's import limit.
+Exports use `hex-layout-lab-v2` and contain district assignments, grid geometry, parameters, metrics, and source metadata. Each candidate also carries `stateMetrics.statesSplit` (the list of split states), `scoreReference` (what its metrics are divided by) and `weightedCost` (its score); the file-level `scoring` block records the rule and the reference values. They can be imported by Hexmap Morph Comparison without changing their coordinates. The saved collection is limited to 512 candidates; exports larger than 64 MiB are rejected to match the morph viewer's import limit.
 
 ## Data and coordinates
 
@@ -126,12 +137,13 @@ The NYU layout is the design of the Department of Population Health, NYU Langone
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | Interface, map rendering, controls, ranking, and downloads. |
 | `engine.js` | Generation algorithm, geometric validation, and metrics. |
-| `jobs.js` | Full-map assembly, fixed-cell reassignment, NYU reference evaluation, and split states. |
-| `collection.js` | Score terms, rescaling, ranking, selection, and saved-layout snapshots. |
+| `jobs.js` | Full-map assembly, fixed-cell reassignment, NYU reference evaluation, split states, and the score's reference values. |
+| `collection.js` | Score terms, their fixed scale, ranking, selection, and saved-layout snapshots. |
 | `worker.js` | Background batch processing. |
 | `../../hex-layouts/data.js`, `data.json` | Input snapshots, shared with `hex-layouts/`. |
 | `*-tests.cjs` | Algorithm, geometry, collection, state structure, and export compatibility checks. |
 | `weights-demo.cjs` | Prints the first-ranked layout of the default batch under several weight settings. |
+| `scale-check.cjs`, `scale-check-output.txt` | Compares the fixed scale with a rescaling over the batch, on stored layouts. |
 
 ## Development
 

@@ -1,0 +1,10 @@
+id,noise,transform,status,duplicate_of,error
+county-n0-t0,0,0,ok,,
+county-n0-t0p5,0,0.5,ok,,
+county-n0-t1,0,1,ok,,
+county-n0p2-t0,0.2,0,ok,,
+county-n0p2-t0p5,0.2,0.5,ok,,
+county-n0p2-t1,0.2,1,ok,,
+county-n0p4-t0,0.4,0,ok,,
+county-n0p4-t0p5,0.4,0.5,ok,,
+county-n0p4-t1,0.4,1,ok,,

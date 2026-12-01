@@ -8,13 +8,20 @@
   'use strict';
   // The five score terms. Lower is better for each. Distance to the transformed centre stays in
   // result.metrics as a diagnostic and is not scored.
+  //
+  // Every term is put on a scale that does not depend on the other layouts: 0 is ideal and 1 is
+  // about what a random assignment gives. Four terms are divided by a reference value of the map
+  // (result.scoreReference, set in jobs.js). Roughness is the outline's excess over a circle as a
+  // share of the circle; the score takes it as a share of the outline, which stays below 1.
+  const ratio = (value, reference) => reference > 0 ? value / reference : 0;
   const TERMS = [
-    {key: 'originalMovement', label: 'Original movement', value: result => result.diagnostics?.originalDisplacementMean},
-    {key: 'adjacency', label: 'Adjacency', value: result => result.metrics?.adjacency},
-    {key: 'angle', label: 'Orientation', value: result => result.metrics?.angle},
-    {key: 'roughness', label: 'Roughness', value: result => result.metrics?.roughness},
-    {key: 'statesSplit', label: 'States split', value: result => result.stateMetrics?.statesSplit?.length}
+    {key: 'originalMovement', label: 'Original movement', value: result => result.diagnostics?.originalDisplacementMean, scaled: ratio},
+    {key: 'adjacency', label: 'Adjacency', value: result => result.metrics?.adjacency, scaled: ratio},
+    {key: 'angle', label: 'Orientation', value: result => result.metrics?.angle, scaled: ratio},
+    {key: 'roughness', label: 'Roughness', value: result => result.metrics?.roughness, scaled: value => value / (1 + value)},
+    {key: 'statesSplit', label: 'States split', value: result => result.stateMetrics?.statesSplit?.length, scaled: ratio}
   ];
+  const REFERENCED = TERMS.filter(term => term.scaled === ratio).map(term => term.key);
   const clone = value => typeof structuredClone === 'function'
     ? structuredClone(value) : JSON.parse(JSON.stringify(value));
   const invalid = () => { throw new Error('Ranking requires finite, nonnegative weights and metrics.'); };
@@ -29,42 +36,31 @@
     return values;
   }
 
-  // The range of every term over a pool of layouts. Scores are relative to one pool: the current
-  // batch, or the saved group.
-  function scale(results) {
-    const min = {}, max = {};
-    for (const term of TERMS) { min[term.key] = Infinity; max[term.key] = -Infinity; }
-    for (const result of results) {
-      const values = termValues(result);
-      for (const term of TERMS) {
-        min[term.key] = Math.min(min[term.key], values[term.key]);
-        max[term.key] = Math.max(max[term.key], values[term.key]);
-      }
+  // What each term is divided by. A reference of 0 means the term cannot rise above 0 on this map,
+  // for example States split when no state has two regions.
+  function referenceValues(result) {
+    const reference = result.scoreReference;
+    for (const key of REFERENCED) {
+      if (!reference || !Number.isFinite(reference[key]) || reference[key] < 0) throw new Error('Scoring requires the reference values of the map.');
     }
-    const constant = TERMS.filter(term => !(max[term.key] > min[term.key])).map(term => term.key);
-    return {count: results.length, min, max, constant};
+    return reference;
   }
 
-  // 0 is the best value in the pool and 1 the worst. A layout outside the pool, such as the NYU
-  // reference, can fall below 0 or above 1. A term that is constant in the pool cannot be rescaled.
-  function normalized(result, poolScale) {
-    const values = termValues(result), output = {};
-    for (const term of TERMS) {
-      const low = poolScale.min[term.key], range = poolScale.max[term.key] - low;
-      output[term.key] = range > 0 ? (values[term.key] - low) / range : null;
-    }
+  // Every term on its fixed scale. A layout's values are the same whichever other layouts it is
+  // ranked with.
+  function scaledValues(result) {
+    const values = termValues(result), reference = referenceValues(result), output = {};
+    for (const term of TERMS) output[term.key] = term.scaled(values[term.key], reference[term.key]);
     return output;
   }
 
-  // Weighted mean of the rescaled terms. Terms that are constant in the pool are left out.
-  function score(result, weights = {}, poolScale) {
-    if (!poolScale || !poolScale.min || !poolScale.max) throw new Error('Scoring requires the scale of a pool of layouts.');
-    const values = normalized(result, poolScale);
+  // Weighted mean of the scaled terms.
+  function score(result, weights = {}) {
+    const values = scaledValues(result);
     let total = 0, weightSum = 0;
     for (const term of TERMS) {
       const weight = weights[term.key] ?? 1;
       if (!Number.isFinite(weight) || weight < 0) invalid();
-      if (values[term.key] === null) continue;
       total += weight * values[term.key];
       weightSum += weight;
     }
@@ -82,8 +78,8 @@
     return left < right ? -1 : left > right ? 1 : 0;
   }
 
-  function rank(results, weights = {}, poolScale = scale(results)) {
-    return results.map((result, order) => ({result, order, score: score(result, weights, poolScale)}))
+  function rank(results, weights = {}) {
+    return results.map((result, order) => ({result, order, score: score(result, weights)}))
       .sort((a, b) => a.score - b.score ||
         ((Number.isFinite(a.result.index) ? a.result.index : Number.MAX_SAFE_INTEGER) -
          (Number.isFinite(b.result.index) ? b.result.index : Number.MAX_SAFE_INTEGER)) ||
@@ -110,11 +106,10 @@
     return `${token(batchId, 'Batch ID')}-${mode}-${token(result.id, 'Candidate ID')}`;
   }
 
-  // Saved layouts are rescaled against each other, whichever batches they came from.
+  // Saved layouts keep their scores, whichever batches they came from.
   function rankedEntries(entries, weights) {
-    const poolScale = scale(entries.map(entry => entry.result));
     // For identical saved scores, preserve the order in which layouts were saved.
-    return entries.map((entry, order) => ({entry, order, score: score(entry.result, weights, poolScale)}))
+    return entries.map((entry, order) => ({entry, order, score: score(entry.result, weights)}))
       .sort((a, b) => a.score - b.score || a.order - b.order)
       .map(item => item.entry);
   }
@@ -127,7 +122,7 @@
         const key = keyFor(result, batchId);
         if (entries.has(key)) return entries.get(key);
         if (entries.size >= 512) throw new Error('Saved layouts are limited to 512. Remove a layout before adding another.');
-        termValues(result);
+        scaledValues(result);
         const entry = {key, batchId, originalId: result.id, result: clone(result)};
         entries.set(key, entry);
         return entry;
@@ -140,17 +135,16 @@
   }
 
   function exportCandidates(entries, weights = {}) {
-    const poolScale = scale(entries.map(entry => entry.result));
     return rankedEntries(entries, weights).map((entry, index) => ({
       ...clone(entry.result),
       id: entry.key,
       rank: index + 1,
-      score: score(entry.result, weights, poolScale),
+      score: score(entry.result, weights),
       sourceCandidateId: entry.originalId,
       sourceBatchId: entry.batchId
     }));
   }
 
   const terms = TERMS.map(term => ({key: term.key, label: term.label}));
-  return {terms, termValues, scale, normalized, score, rank, selectedInRankOrder, create, exportCandidates};
+  return {terms, termValues, referenceValues, scaledValues, score, rank, selectedInRankOrder, create, exportCandidates};
 });

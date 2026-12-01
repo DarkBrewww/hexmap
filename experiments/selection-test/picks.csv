@@ -1,0 +1,61 @@
+pool,pool_size,scale,weights,candidate,rank,layout,score,with_extras_layout,with_extras_score
+fixed-mixed,80,fixed scale,equal weights,1,1,fixed-n0p1-t0p9-s11,0.36720,fixed-n0p1-t0p9-s11,0.36720
+fixed-mixed,80,fixed scale,equal weights,1,2,fixed-n0p1-t0p3-s11,0.36908,fixed-n0p1-t0p3-s11,0.36908
+fixed-mixed,80,fixed scale,equal weights,1,3,fixed-n0p1-t0p9-s12,0.37159,fixed-n0p1-t0p9-s12,0.37159
+fixed-mixed,80,fixed scale,Orientation 3,1,1,fixed-n0p1-t0p9-s11,0.36544,fixed-n0p1-t0p9-s11,0.36544
+fixed-mixed,80,fixed scale,Orientation 3,1,2,fixed-n0p1-t0p3-s11,0.36650,fixed-n0p1-t0p3-s11,0.36650
+fixed-mixed,80,fixed scale,Orientation 3,1,3,fixed-n0p05-t0p9-s13,0.36663,fixed-n0p05-t0p9-s13,0.36663
+fixed-mixed,80,rescaled in pool,equal weights,1,1,fixed-n0p05-t0p3-s14,0.08554,fixed-n0p05-t0p3-s14,0.09078
+fixed-mixed,80,rescaled in pool,equal weights,1,2,fixed-n0p05-t0p1-s11,0.08748,fixed-n0p1-t0p3-s11,0.09459
+fixed-mixed,80,rescaled in pool,equal weights,1,3,fixed-n0p1-t0p1-s11,0.08861,fixed-n0p05-t0p9-s13,0.09678
+fixed-mixed,80,rescaled in pool,Orientation 3,1,1,fixed-n0p05-t0p1-s11,0.05832,fixed-n0p05-t0p3-s14,0.06364
+fixed-mixed,80,rescaled in pool,Orientation 3,1,2,fixed-n0p05-t0p3-s14,0.06261,fixed-n0p05-t0p1-s11,0.06585
+fixed-mixed,80,rescaled in pool,Orientation 3,1,3,fixed-n0p05-t0p7-s14,0.07190,fixed-n0p05-t0p9-s13,0.07231
+fixed-mixed,80,fixed scale,Orientation alone,0,1,fixed-n0p05-t0p1-s11,0.34635,fixed-n0p05-t0p1-s11,0.34635
+fixed-mixed,80,fixed scale,Orientation alone,0,2,fixed-n0p05-t0p3-s11,0.34694,fixed-n0p05-t0p3-s11,0.34694
+fixed-mixed,80,fixed scale,Orientation alone,0,3,fixed-n0p05-t0p5-s11,0.34802,fixed-n0p05-t0p5-s11,0.34802
+fixed-good,20,fixed scale,equal weights,1,1,fixed-n0p05-t0p9-s13,0.37182,fixed-n0p05-t0p9-s13,0.37182
+fixed-good,20,fixed scale,equal weights,1,2,fixed-n0p05-t0p9-s11,0.37243,fixed-n0p05-t0p9-s11,0.37243
+fixed-good,20,fixed scale,equal weights,1,3,fixed-n0p05-t0p9-s12,0.37302,fixed-n0p05-t0p9-s12,0.37302
+fixed-good,20,fixed scale,Orientation 3,1,1,fixed-n0p05-t0p9-s13,0.36663,fixed-n0p05-t0p9-s13,0.36663
+fixed-good,20,fixed scale,Orientation 3,1,2,fixed-n0p05-t0p3-s14,0.36682,fixed-n0p05-t0p3-s14,0.36682
+fixed-good,20,fixed scale,Orientation 3,1,3,fixed-n0p05-t0p9-s12,0.36727,fixed-n0p05-t0p9-s12,0.36727
+fixed-good,20,rescaled in pool,equal weights,1,1,fixed-n0p05-t0p3-s14,0.22493,fixed-n0p05-t0p3-s14,0.09078
+fixed-good,20,rescaled in pool,equal weights,1,2,fixed-n0p05-t0p1-s11,0.22568,fixed-n0p05-t0p9-s13,0.09678
+fixed-good,20,rescaled in pool,equal weights,1,3,fixed-n0p05-t0p7-s14,0.33415,fixed-n0p05-t0p9-s11,0.09826
+fixed-good,20,rescaled in pool,Orientation 3,1,1,fixed-n0p05-t0p1-s11,0.15046,fixed-n0p05-t0p3-s14,0.06364
+fixed-good,20,rescaled in pool,Orientation 3,1,2,fixed-n0p05-t0p3-s11,0.24494,fixed-n0p05-t0p1-s11,0.06585
+fixed-good,20,rescaled in pool,Orientation 3,1,3,fixed-n0p05-t0p3-s14,0.25052,fixed-n0p05-t0p9-s13,0.07231
+fixed-good,20,fixed scale,Orientation alone,0,1,fixed-n0p05-t0p1-s11,0.34635,fixed-n0p05-t0p1-s11,0.34635
+fixed-good,20,fixed scale,Orientation alone,0,2,fixed-n0p05-t0p3-s11,0.34694,fixed-n0p05-t0p3-s11,0.34694
+fixed-good,20,fixed scale,Orientation alone,0,3,fixed-n0p05-t0p5-s11,0.34802,fixed-n0p05-t0p5-s11,0.34802
+generated-mixed,65,fixed scale,equal weights,1,1,gen-n0p1-t0p9-s14,0.35108,gen-n0p1-t0p9-s14,0.35108
+generated-mixed,65,fixed scale,equal weights,1,2,gen-n0p1-t0p7-s13,0.35118,gen-n0p1-t0p7-s13,0.35118
+generated-mixed,65,fixed scale,equal weights,1,3,gen-n0p05-t0p7-s11,0.35233,gen-n0p05-t0p7-s11,0.35233
+generated-mixed,65,fixed scale,Orientation 3,1,1,gen-n0p1-t0p7-s13,0.35249,gen-n0p1-t0p7-s13,0.35249
+generated-mixed,65,fixed scale,Orientation 3,1,2,gen-n0p05-t0p7-s11,0.35263,gen-n0p05-t0p7-s11,0.35263
+generated-mixed,65,fixed scale,Orientation 3,1,3,gen-n0p1-t0p9-s14,0.35451,gen-n0p1-t0p9-s14,0.35451
+generated-mixed,65,rescaled in pool,equal weights,1,1,gen-n0p05-t0p7-s11,0.17388,gen-n0p05-t0p7-s11,0.18013
+generated-mixed,65,rescaled in pool,equal weights,1,2,gen-n0p1-t0p7-s13,0.17750,gen-n0p1-t0p9-s14,0.18046
+generated-mixed,65,rescaled in pool,equal weights,1,3,gen-n0p05-t0p7-s12,0.18781,gen-n0p1-t0p7-s13,0.18201
+generated-mixed,65,rescaled in pool,Orientation 3,1,1,gen-n0p05-t0p7-s11,0.13441,gen-n0p05-t0p7-s11,0.13477
+generated-mixed,65,rescaled in pool,Orientation 3,1,2,gen-n0p1-t0p7-s13,0.14060,gen-n0p1-t0p7-s13,0.13827
+generated-mixed,65,rescaled in pool,Orientation 3,1,3,gen-n0p05-t0p7-s12,0.14328,gen-n0p05-t0p9-s13,0.13908
+generated-mixed,65,fixed scale,Orientation alone,0,1,gen-n0p05-t0p9-s13,0.34660,gen-n0p05-t0p9-s13,0.34660
+generated-mixed,65,fixed scale,Orientation alone,0,2,gen-n0p05-t0p9-s12,0.34846,gen-n0p05-t0p9-s12,0.34846
+generated-mixed,65,fixed scale,Orientation alone,0,3,gen-n0p05-t0p5-s11,0.35113,gen-n0p05-t0p5-s11,0.35113
+generated-good,19,fixed scale,equal weights,1,1,gen-n0p05-t0p7-s11,0.35233,gen-n0p05-t0p7-s11,0.35233
+generated-good,19,fixed scale,equal weights,1,2,gen-n0p05-t0p7-s12,0.35720,gen-n0p05-t0p7-s12,0.35720
+generated-good,19,fixed scale,equal weights,1,3,gen-n0p05-t0p7-s14,0.36023,gen-n0p05-t0p7-s14,0.36023
+generated-good,19,fixed scale,Orientation 3,1,1,gen-n0p05-t0p7-s11,0.35263,gen-n0p05-t0p7-s11,0.35263
+generated-good,19,fixed scale,Orientation 3,1,2,gen-n0p05-t0p7-s12,0.35590,gen-n0p05-t0p7-s12,0.35590
+generated-good,19,fixed scale,Orientation 3,1,3,gen-n0p05-t0p7-s14,0.35881,gen-n0p05-t0p7-s14,0.35881
+generated-good,19,rescaled in pool,equal weights,1,1,gen-n0p05-t0p7-s11,0.27884,gen-n0p05-t0p7-s11,0.19308
+generated-good,19,rescaled in pool,equal weights,1,2,gen-n0p05-t0p7-s12,0.31958,gen-n0p05-t0p9-s13,0.20322
+generated-good,19,rescaled in pool,equal weights,1,3,gen-n0p05-t0p1-s13,0.36445,gen-n0p05-t0p7-s12,0.20631
+generated-good,19,rescaled in pool,Orientation 3,1,1,gen-n0p05-t0p7-s11,0.28232,gen-n0p05-t0p7-s11,0.14402
+generated-good,19,rescaled in pool,Orientation 3,1,2,gen-n0p05-t0p7-s12,0.30260,gen-n0p05-t0p9-s13,0.14516
+generated-good,19,rescaled in pool,Orientation 3,1,3,gen-n0p05-t0p9-s13,0.35385,gen-n0p05-t0p9-s12,0.15127
+generated-good,19,fixed scale,Orientation alone,0,1,gen-n0p05-t0p9-s13,0.34660,gen-n0p05-t0p9-s13,0.34660
+generated-good,19,fixed scale,Orientation alone,0,2,gen-n0p05-t0p9-s12,0.34846,gen-n0p05-t0p9-s12,0.34846
+generated-good,19,fixed scale,Orientation alone,0,3,gen-n0p05-t0p5-s11,0.35113,gen-n0p05-t0p5-s11,0.35113

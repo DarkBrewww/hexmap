@@ -1,0 +1,38 @@
+district rates per 10 deg: linear_peak +4.76, linear_mean +2.87, forsch_peak +4.10, forsch_mean +2.03
+Part A (11 layouts):
+   county-n0-t1                   dir 25.23 rev   35 kept 6170 | lin peak 8.94 mean 5.63 | forsch peak 10.92 mean 7.01
+   county-n0-t0p5                 dir 25.24 rev   12 kept 6085 | lin peak 8.63 mean 5.47 | forsch peak 10.69 mean 6.96
+   meulemans-nostates-p5-d5-s1    dir 25.55 rev   17 kept 6058 | lin peak 8.85 mean 5.63 | forsch peak 10.16 mean 6.37
+   county-n0-t0                   dir 25.56 rev    0 kept 6070 | lin peak 8.86 mean 5.61 | forsch peak 11.12 mean 7.26
+   county-n0p2-t1                 dir 27.45 rev  133 kept 5899 | lin peak 9.91 mean 6.23 | forsch peak 11.67 mean 7.37
+   county-n0p2-t0p5               dir 27.80 rev  146 kept 5824 | lin peak 10.07 mean 6.33 | forsch peak 12.02 mean 7.64
+   meulemans-states-p5-d5-s1      dir 27.82 rev  125 kept 6009 | lin peak 10.02 mean 6.37 | forsch peak 11.13 mean 6.91
+   county-n0p2-t0                 dir 28.13 rev  153 kept 5792 | lin peak 10.18 mean 6.39 | forsch peak 12.22 mean 7.84
+   county-n0p4-t1                 dir 35.08 rev  561 kept 5058 | lin peak 14.58 mean 9.00 | forsch peak 15.83 mean 9.43
+   county-n0p4-t0p5               dir 36.80 rev  647 kept 4859 | lin peak 16.18 mean 9.89 | forsch peak 17.52 mean 10.38
+   county-n0p4-t0                 dir 39.73 rev  774 kept 4530 | lin peak 18.66 mean 11.40 | forsch peak 19.88 mean 11.72
+   Spearman with direction error: linear_peak +0.94, linear_mean +0.94, forsch_peak +0.94, forsch_mean +0.81
+   slope across layouts per 10 deg: linear_peak +6.65, linear_mean +3.92, forsch_peak +6.15, forsch_mean +3.18
+Part B:
+ generator-default (generator): dir 25.23, lin peak 8.94 mean 5.63, forsch peak 10.92 mean 7.01
+   lower   swaps 236/239/245  d_dir  -1.07 d_rev  +105.3 d_kept    -73.3 | lin peak +0.60 (rate -0.51) mean +0.40 | forsch peak +0.75 mean +0.41
+   raise   swaps 600          d_dir +25.04 d_rev  +991.0 d_kept  -2154.0 | lin peak +16.85 (rate +11.93) mean +9.64 | forsch peak +15.06 mean +7.39
+   random  swaps 600          d_dir +12.46 d_rev  +661.3 d_kept  -1539.7 | lin peak +10.01 (rate +5.94) mean +6.07 | forsch peak +9.19 mean +4.77
+ meulemans-states-p5-d5-s1 (state walls): dir 27.82, lin peak 10.02 mean 6.37, forsch peak 11.13 mean 6.91
+   lower   swaps 395/399/405  d_dir  -2.41 d_rev   +81.0 d_kept    +27.7 | lin peak -0.00 (rate -1.15) mean -0.00 | forsch peak +0.21 mean +0.11
+   raise   swaps 600          d_dir +24.26 d_rev +1027.7 d_kept  -2138.0 | lin peak +16.98 (rate +11.56) mean +9.62 | forsch peak +15.48 mean +7.50
+   random  swaps 600          d_dir +12.07 d_rev  +682.3 d_kept  -1472.7 | lin peak +9.72 (rate +5.75) mean +5.79 | forsch peak +9.00 mean +4.62
+ meulemans-nostates-p5-d5-s1 (no walls): dir 25.55, lin peak 8.85 mean 5.63, forsch peak 10.16 mean 6.37
+   lower   swaps 279/284/304  d_dir  -1.40 d_rev  +119.3 d_kept    -53.7 | lin peak +0.53 (rate -0.67) mean +0.38 | forsch peak +0.66 mean +0.41
+   raise   swaps 600          d_dir +24.59 d_rev  +965.7 d_kept  -2121.0 | lin peak +16.82 (rate +11.72) mean +9.48 | forsch peak +15.40 mean +7.42
+   random  swaps 600          d_dir +11.97 d_rev  +663.0 d_kept  -1445.0 | lin peak +9.78 (rate +5.70) mean +5.86 | forsch peak +9.04 mean +4.65
+linear_peak  per 10 deg: counties +6.40 (r 0.99), districts +4.76, ratio 1.34 | by arm lower +1.57 raise +7.20 random +8.13
+linear_mean  per 10 deg: counties +3.65 (r 0.98), districts +2.87, ratio 1.27 | by arm lower +1.00 raise +4.08 random +4.90
+forsch_peak  per 10 deg: counties +5.75 (r 0.98), districts +4.10, ratio 1.40 | by arm lower +0.64 raise +6.55 random +7.50
+forsch_mean  per 10 deg: counties +2.80 (r 0.98), districts +2.03, ratio 1.38 | by arm lower +0.33 raise +3.18 random +3.88
+HELD    1. Raise arm: the Linear peak is higher at the last checkpoint, from each start  [generator +16.85; state walls +16.98; no walls +16.82]
+HELD    2. Random arm: direction error and the Linear peak both go up, from each start  [generator +12.5 deg, +10.01; state walls +12.1 deg, +9.72; no walls +12.0 deg, +9.78]
+HELD    3. The slope over all swap layouts is between half and twice the district rate (2.4 to 9.5 points per 10 degrees)  [6.40 points per 10 degrees]
+HELD    4. Lower arm: the Linear peak falls by less than the district rate predicts, or does not fall, from each start  [generator +0.60 (rate predicts -0.51); state walls -0.00 (rate predicts -1.15); no walls +0.53 (rate predicts -0.67)]
+HELD    5. Across the 11 layouts of Part A, direction error and the Linear peak are positively related  [Spearman +0.94]
+checks: max |dir_mean - manifest| 0.00e+00, count mismatches 0

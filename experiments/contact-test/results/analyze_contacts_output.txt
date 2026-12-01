@@ -1,0 +1,31 @@
+earlier rates (275 layouts, r of the two changes 0.88):
+   linear_peak  direction alone +0.469/deg | contact alone +0.0600/pair | joint +0.346/deg and +0.0189/pair
+   linear_mean  direction alone +0.288/deg | contact alone +0.0384/pair | joint +0.170/deg and +0.0182/pair
+   forsch_peak  direction alone +0.405/deg | contact alone +0.0525/pair | joint +0.278/deg and +0.0195/pair
+   forsch_mean  direction alone +0.202/deg | contact alone +0.0268/pair | joint +0.121/deg and +0.0125/pair
+fixed-n0-t1 (good): direction 30.22, 616 in contact | lin peak 8.92 mean 5.32 | forsch peak 12.53 mean 8.17
+   fewer-contacts   swaps 80        d_dir  +0.22 lost  +215.7 | lin peak +4.60 (only direction +0.10, only contact +12.93, both +4.15) mean +3.52 | forsch peak +3.47 mean +2.01
+   more-contacts    swaps 30/31/33  d_dir  +0.24 lost   -42.7 | lin peak +0.43 (only direction +0.11, only contact -2.56, both -0.72) mean +0.26 | forsch peak +0.97 mean +0.44
+   raise-direction  swaps 80        d_dir +11.74 lost    +0.0 | lin peak +5.64 (only direction +5.50, only contact +0.00, both +4.06) mean +3.43 | forsch peak +5.23 mean +2.50
+   lower-direction  swaps 19        d_dir  -0.71 lost    +0.0 | lin peak -0.09 (only direction -0.33, only contact +0.00, both -0.25) mean +0.09 | forsch peak +0.12 mean +0.13
+fixed-n0p2-t0-s3 (medium): direction 35.03, 564 in contact | lin peak 11.54 mean 6.77 | forsch peak 14.55 mean 9.05
+   fewer-contacts   swaps 80        d_dir  +0.22 lost  +221.0 | lin peak +2.89 (only direction +0.10, only contact +13.25, both +4.26) mean +2.87 | forsch peak +2.76 mean +2.01
+   more-contacts    swaps 54        d_dir  +0.21 lost   -76.0 | lin peak -0.14 (only direction +0.10, only contact -4.56, both -1.36) mean -0.02 | forsch peak +0.48 mean +0.23
+   raise-direction  swaps 80        d_dir +12.22 lost    +0.0 | lin peak +5.60 (only direction +5.73, only contact +0.00, both +4.22) mean +3.62 | forsch peak +5.58 mean +2.90
+   lower-direction  swaps 53/54     d_dir  -2.48 lost    +0.0 | lin peak -0.56 (only direction -1.16, only contact +0.00, both -0.86) mean -0.14 | forsch peak -0.47 mean -0.16
+fixed-n0p4-t0-s4 (bad): direction 44.87, 496 in contact | lin peak 17.28 mean 10.36 | forsch peak 19.81 mean 11.80
+   fewer-contacts   swaps 80        d_dir  +0.20 lost  +232.0 | lin peak +1.34 (only direction +0.09, only contact +13.91, both +4.46) mean +2.09 | forsch peak +0.59 mean +1.25
+   more-contacts    swaps 80        d_dir  +0.06 lost  -121.0 | lin peak -2.31 (only direction +0.03, only contact -7.26, both -2.27) mean -1.34 | forsch peak -2.25 mean -1.06
+   raise-direction  swaps 80        d_dir +12.70 lost    +0.0 | lin peak +6.28 (only direction +5.95, only contact +0.00, both +4.39) mean +3.83 | forsch peak +5.75 mean +2.68
+   lower-direction  swaps 80        d_dir  -5.17 lost    +0.0 | lin peak -1.07 (only direction -2.42, only contact +0.00, both -1.79) mean -0.54 | forsch peak -1.24 mean -0.55
+linear_peak  per pair lost: fewer arm +0.0124 (r 0.68), contact arms +0.0116 | per degree: raise arm +0.489 (r 0.99), direction arms +0.442 | all layouts +0.447/deg and +0.0111/pair (R2 0.911)
+linear_mean  per pair lost: fewer arm +0.0122 (r 0.88), contact arms +0.0104 | per degree: raise arm +0.303 (r 0.99), direction arms +0.265 | all layouts +0.265/deg and +0.0103/pair (R2 0.939)
+forsch_peak  per pair lost: fewer arm +0.0102 (r 0.62), contact arms +0.0084 | per degree: raise arm +0.461 (r 0.98), direction arms +0.417 | all layouts +0.420/deg and +0.0080/pair (R2 0.882)
+forsch_mean  per pair lost: fewer arm +0.0077 (r 0.87), contact arms +0.0064 | per degree: raise arm +0.225 (r 0.98), direction arms +0.199 | all layouts +0.198/deg and +0.0063/pair (R2 0.924)
+HELD    1. Raise direction error: Linear peak higher from each start  [+5.64, +5.60, +6.28 points]
+HELD    2. Fewer contacts: Linear peak higher from each start  [+4.60, +2.89, +1.34 points]
+HELD    3. Sizes within half and twice the joint fit: 0.17 to 0.69 points per degree, 0.0095 to 0.0378 per pair lost  [0.49 per degree over the raise arm, 0.0124 per pair lost over the fewer-contacts arm]
+HELD    4. Helping arms: both lower the Linear peak from the bad start; neither moves it by more than 0.5 points from the good start  [bad start: lower direction -1.07, more contacts -2.31; good start: -0.09, +0.43]
+HELD    5. Together: in one fit over all layouts, both coefficients are positive  [+0.447 per degree and +0.0111 per pair lost (R squared 0.911)]
+counts against contact as a cause of its own: no
+checks: max |dir_mean - manifest| 0.00e+00, contact count mismatches 0

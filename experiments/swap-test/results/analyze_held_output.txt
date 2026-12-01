@@ -1,0 +1,24 @@
+rate linear_peak  per 10 reversed +0.69  per 10 deg +4.76
+rate linear_mean  per 10 reversed +0.42  per 10 deg +2.87
+rate forsch_peak  per 10 reversed +0.60  per 10 deg +4.10
+rate forsch_mean  per 10 reversed +0.30  per 10 deg +2.03
+fixed-n0-t1 (good): dir 30.22, reversed 23, lin peak 8.92
+   fewer-reversed  d_dir  +0.19 d_rev  -20.7 d_kept   -9.3 | lin peak +0.36 (rev -1.43, mean +0.09) | lin mean +0.29 (rev -0.87, mean +0.05)
+   more-reversed   d_dir  +0.25 d_rev  +50.3 d_kept  -38.0 | lin peak +1.83 (rev +3.49, mean +0.12) | lin mean +1.32 (rev +2.11, mean +0.07)
+   lower-mean      d_dir  -1.85 d_rev   +0.0 d_kept  -38.0 | lin peak +0.77 (rev +0.00, mean -0.88) | lin mean +0.80 (rev +0.00, mean -0.53)
+   raise-mean      d_dir  +9.72 d_rev   +0.0 d_kept -144.3 | lin peak +6.02 (rev +0.00, mean +4.63) | lin mean +3.84 (rev +0.00, mean +2.79)
+fixed-n0p2-t0-s3 (medium): dir 35.03, reversed 56, lin peak 11.54
+   fewer-reversed  d_dir  -0.24 d_rev  -33.3 d_kept  -10.3 | lin peak -0.19 (rev -2.31, mean -0.11) | lin mean +0.06 (rev -1.40, mean -0.07)
+   more-reversed   d_dir  +0.24 d_rev  +69.7 d_kept  -44.0 | lin peak +1.61 (rev +4.83, mean +0.12) | lin mean +1.27 (rev +2.92, mean +0.07)
+   lower-mean      d_dir  -1.66 d_rev   +0.0 d_kept  -19.3 | lin peak -0.01 (rev +0.00, mean -0.79) | lin mean +0.34 (rev +0.00, mean -0.48)
+   raise-mean      d_dir  +9.11 d_rev   +0.0 d_kept -143.3 | lin peak +4.64 (rev +0.00, mean +4.34) | lin mean +3.68 (rev +0.00, mean +2.61)
+fixed-n0p4-t0-s4 (bad): dir 44.87, reversed 149, lin peak 17.28
+   fewer-reversed  d_dir  -0.24 d_rev  -67.7 d_kept  -19.0 | lin peak -0.30 (rev -4.69, mean -0.12) | lin mean +0.27 (rev -2.84, mean -0.07)
+   more-reversed   d_dir  +0.25 d_rev  +74.0 d_kept  -51.3 | lin peak +1.23 (rev +5.13, mean +0.12) | lin mean +0.92 (rev +3.11, mean +0.07)
+   lower-mean      d_dir  -2.76 d_rev   +0.0 d_kept  -31.7 | lin peak -0.13 (rev +0.00, mean -1.32) | lin mean +0.08 (rev +0.00, mean -0.79)
+   raise-mean      d_dir  +8.36 d_rev   +0.0 d_kept -124.0 | lin peak +2.79 (rev +0.00, mean +3.98) | lin mean +2.77 (rev +0.00, mean +2.40)
+linear_peak  gap rev 2.62 mean 0.95 | joint per10rev +0.13 per10deg +4.14 R2 0.866 | alone R2 rev 0.069 mean 0.789
+linear_mean  gap rev 1.82 mean 0.79 | joint per10rev +0.07 per10deg +2.99 R2 0.885 | alone R2 rev 0.040 mean 0.838
+forsch_peak  gap rev 2.47 mean 1.07 | joint per10rev +0.09 per10deg +3.72 R2 0.733 | alone R2 rev 0.040 mean 0.687
+forsch_mean  gap rev 1.29 mean 0.54 | joint per10rev +0.05 per10deg +1.99 R2 0.834 | alone R2 rev 0.040 mean 0.788
+checks: max |dir_mean - manifest| 0.00e+00, reversed count mismatches 0

@@ -1,0 +1,6 @@
+# Large files that the scripts write again; see README.md.
+county_sweep.json
+county_swaps.json
+work/
+metrics/*
+!metrics/layout_metrics.csv

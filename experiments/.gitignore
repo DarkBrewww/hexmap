@@ -10,3 +10,9 @@ fixed-grid-overlap/reproduce/
 staged-timing/layouts.json
 staged-timing/runs/staged_pairs.csv
 *_log.txt
+swap-test/swaps.json
+swap-test/held.json
+swap-test/swaps-metrics/*
+swap-test/held-metrics/*
+!swap-test/swaps-metrics/layout_metrics.csv
+!swap-test/held-metrics/layout_metrics.csv
