@@ -595,6 +595,9 @@ def main():
     ap.add_argument("--regions", default=os.path.join(ROOT, "hex-layouts", "data.json"))
     ap.add_argument("--morph", default=os.path.join(HERE, "morph_scores.csv"))
     ap.add_argument("--no-baseline", action="store_true", help="don't score the regions file's nyuTarget")
+    ap.add_argument("--all-full-size", action="store_true",
+                    help="the morph scores have every layout drawn at full size (evidence/fullsize_layouts.py); "
+                         "changes only the note on hex size in the summary")
     ap.add_argument("--group", help="score only this group of the regions file, e.g. mainland; "
                     "layouts may also hold cells for regions outside it, which are left out")
     ap.add_argument("--out", default=HERE)
@@ -839,8 +842,10 @@ def main():
           "small task-based study."]
     names = [r["layout"] for r in rows]
     if any(n.startswith(("gen-", "fixed-")) for n in names):
-        M += ["- Paul's generated layouts (`gen-*`) are drawn with touching hexes; NYU, his NYU-grid layouts (`fixed-*`) and "
-          "ours use the dashboard's 11.5/12 size. That changes overlap but no other metric here.",
+        M += [("- Every layout, NYU included, is drawn at full size (touching hexes) for the morph scores "
+               "(`evidence/fullsize_layouts.py`), so the overlap columns compare like with like." if args.all_full_size else
+               "- Paul's generated layouts (`gen-*`) are drawn with touching hexes; NYU, his NYU-grid layouts (`fixed-*`) and "
+               "ours use the dashboard's 11.5/12 size. That changes overlap but no other metric here."),
           "- The four `gen-*` and `fixed-*` layouts were picked from his generator as the two per mode that kept the "
           "most neighbour pairs, so they are not a random sample of what it makes."]
     if args.group:
