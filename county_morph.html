@@ -14,6 +14,8 @@
   Scores for every layout and both methods: node evidence/county_morph_scores.cjs [--group mainland|all].
   The functions between BEGIN GEOMETRY and END GEOMETRY that come from index.html are copied
   verbatim; node evidence/county_morph_tests.cjs checks that they stay identical.
+  Click a county to colour its neighbours as index.html does for districts: kept (map neighbours
+  whose cells touch), map only, and hex only (touching cells that are not map neighbours).
 -->
 <style>
   :root {
@@ -31,6 +33,10 @@
     --control: #ffffff;
     --control-hover: #f0efec;
     --overlap: #d03b3b;
+    --kept: #2a78d6;
+    --lost: #eb6834;
+    --new: #1baf7a;
+    --other: #e1e0d9;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -47,6 +53,10 @@
       --hex-line: rgba(255, 255, 255, 0.6);
       --control: #242423;
       --control-hover: #2c2c2a;
+      --kept: #3987e5;
+      --lost: #d95926;
+      --new: #199e70;
+      --other: #2c2c2a;
     }
   }
 
@@ -96,6 +106,9 @@
   .legend-title { color: var(--ink-2); font-size: 12px; }
   .legend-bar { height: 10px; border-radius: 3px; }
   .legend-ticks { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); }
+  .chip { display: inline-flex; align-items: center; gap: 5px; }
+  .chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
   .stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
   figure.map {
@@ -110,6 +123,7 @@
     stroke: var(--surface); stroke-width: 0.3; stroke-linejoin: round;
     vector-effect: non-scaling-stroke; fill-opacity: 0.85;
   }
+  .counties path.selected { stroke: var(--ink); stroke-width: 2; fill-opacity: 1; }
   .hex-outlines path {
     fill: none; stroke: var(--hex-line); stroke-width: 0.5;
     vector-effect: non-scaling-stroke; pointer-events: none;
@@ -204,6 +218,14 @@
       <span class="legend-bar" id="legend-bar"></span>
       <span class="legend-ticks"><span>0</span><span id="legend-mid"></span><span id="legend-max"></span></span>
     </div>
+    <div class="legend" id="legend-nb" hidden>
+      <span class="legend-title" id="nb-title"></span>
+      <span class="chips">
+        <span class="chip"><i class="swatch" style="background: var(--kept)"></i>Kept <b id="nb-kept"></b></span>
+        <span class="chip"><i class="swatch" style="background: var(--lost)"></i>Map only <b id="nb-lost"></b></span>
+        <span class="chip"><i class="swatch" style="background: var(--new)"></i>Hex only <b id="nb-new"></b></span>
+      </span>
+    </div>
   </div>
   <p class="method-note" id="method-note">Linear: every outline point follows one straight path to its paired hex point. The largest ring of a county becomes its hex; other rings (islands, and the holes left by Virginia's independent cities) shrink to the hex centre. The three counties with no outline at 1:10m start as a point at their centre.</p>
 
@@ -212,7 +234,7 @@
       <svg id="map" role="img" aria-label="Map of US counties morphing into a hex grid"></svg>
       <canvas id="overlap-canvas" hidden></canvas>
       <div class="map-tools">
-        <span class="hint">Scroll to zoom</span>
+        <span class="hint">Click a county for its neighbours · scroll to zoom</span>
         <button id="reset" type="button">Reset view</button>
       </div>
       <p class="status" id="status" hidden></p>
@@ -708,6 +730,32 @@
     prepareForsch(items);
     return items;
   }
+  // Neighbours of every county in the view: kept (map neighbours whose cells touch), lost (map
+  // neighbours whose cells don't touch) and fresh (touching cells that are not map neighbours).
+  // Cells touch when their q, r differ by one of the six steps evaluate_layouts.py uses (DIRS).
+  function countyNeighbours(data, layout, ids) {
+    const inView = new Set(ids);
+    const cellAt = new Map(layout.cells.filter((c) => inView.has(c[0])).map((c) => [c[1] + "," + c[2], c[0]]));
+    const cellOf = new Map(layout.cells.map((c) => [c[0], c]));
+    const regions = new Map(data.regions.map((r) => [r.id, r]));
+    const steps = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+    const out = new Map();
+    for (const id of ids) {
+      const [, q, r] = cellOf.get(id);
+      const hexN = new Set();
+      for (const [dq, dr] of steps) {
+        const other = cellAt.get((q + dq) + "," + (r + dr));
+        if (other !== undefined) hexN.add(other);
+      }
+      const mapN = new Set(regions.get(id).neighbors.filter((x) => inView.has(x)));
+      out.set(id, {
+        kept: new Set([...mapN].filter((x) => hexN.has(x))),
+        lost: new Set([...mapN].filter((x) => !hexN.has(x))),
+        fresh: new Set([...hexN].filter((x) => !mapN.has(x))),
+      });
+    }
+    return out;
+  }
   // END GEOMETRY
 
   const round2 = (v) => Math.round(v * 100) / 100;
@@ -810,12 +858,47 @@
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
   const isDark = () => darkQuery.matches;
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // With a county selected: its neighbours, kept / map only / hex only, as in index.html.
+  let neighbours = new Map(), selected = null;
   function applyColors() {
     const ramp = isDark() ? RAMP.slice().reverse() : RAMP;
     const interp = d3.interpolateRgbBasis(ramp);
-    countyPaths.attr("fill", (d) => interp(Math.min(1, d.dist / maxDist)));
+    const nb = selected ? neighbours.get(selected.id) : null;
+    const kept = cssVar("--kept"), lost = cssVar("--lost"), fresh = cssVar("--new");
+    const other = cssVar("--other"), ink = cssVar("--ink");
+    countyPaths.attr("fill", (d) => {
+      if (!nb) return interp(Math.min(1, d.dist / maxDist));
+      if (d === selected) return ink;
+      if (nb.kept.has(d.id)) return kept;
+      if (nb.lost.has(d.id)) return lost;
+      if (nb.fresh.has(d.id)) return fresh;
+      return other;
+    });
     document.getElementById("legend-bar").style.background = `linear-gradient(to right, ${ramp.join(", ")})`;
   }
+  function select(d) {
+    selected = d || null;
+    countyPaths.classed("selected", (x) => x === selected);
+    if (selected) countyPaths.filter((x) => x === selected).raise();
+    document.getElementById("legend-distance").hidden = !!selected;
+    document.getElementById("legend-nb").hidden = !selected;
+    if (selected) {
+      const nb = neighbours.get(selected.id);
+      document.getElementById("nb-title").textContent = `Neighbours of ${selected.name}. Esc to clear.`;
+      document.getElementById("nb-kept").textContent = nb.kept.size;
+      document.getElementById("nb-lost").textContent = nb.lost.size;
+      document.getElementById("nb-new").textContent = nb.fresh.size;
+    }
+    applyColors();
+  }
+  countyLayer.on("click", (e) => {
+    const d = d3.select(e.target).datum();
+    if (!d || !d.id) return;
+    e.stopPropagation();
+    select(selected === d ? null : d);
+  });
+  svg.on("click", () => { if (selected) select(null); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) select(null); });
   darkQuery.addEventListener("change", () => { applyColors(); drawOverlaps(); });
 
   // Overlap layer: pixels under two or more counties, drawn over the map.
@@ -1147,10 +1230,15 @@
     scoreCanvas.width = bounds.width; scoreCanvas.height = bounds.height;
     scoreMatrix = [DENSITY, 0, 0, DENSITY, -bounds.origin[0] * DENSITY, -bounds.origin[1] * DENSITY];
     countyPaths = countyLayer.selectAll("path").data(counties, (d) => d.id).join("path");
+    countyPaths.selectAll("title").data((d) => [d]).join("title").text((d) => d.name);
+    neighbours = countyNeighbours(DATA, layout, counties.map((d) => d.id));
+    const keepId = selected ? selected.id : null;
+    selected = null;
     hexLayer.selectAll("path").data(counties, (d) => d.id).join("path")
       .attr("d", (d) => "M" + d.corners.map(([x, y]) => round2(x) + "," + round2(y)).join("L") + "Z");
     groupSelect.value = group; layoutSelect.value = layout.id;
-    updateDistanceLegend(); applyColors(); updateNotes(); updateMethodUI();
+    updateDistanceLegend(); updateNotes(); updateMethodUI();
+    select(keepId ? counties.find((d) => d.id === keepId) : null);
     viewMessage(`${counties.length.toLocaleString("en-US")} counties into ${layout.id}.`);
     render(0); activateScores(currentMode);
   }
@@ -1180,6 +1268,12 @@
     layouts: layouts.map((l) => l.id),
     groups: GROUPS.slice(),
     setView, render, setMode,
+    select(id) { select(id ? counties.find((d) => d.id === id) || null : null); },
+    get selected() {
+      if (!selected) return null;
+      const nb = neighbours.get(selected.id);
+      return { id: selected.id, kept: [...nb.kept].sort(), lost: [...nb.lost].sort(), fresh: [...nb.fresh].sort() };
+    },
     get mode() { return currentMode; },
     get forschReady() { return forschReady; },
     scoresByMode,

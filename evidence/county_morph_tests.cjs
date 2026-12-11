@@ -23,6 +23,10 @@
 //     main ring equals Linear exactly at t = 0 and t = 1, is finite at t = 0.06, 0.12, 0.5 and 0.9,
 //     and has the Linear main ring's area there within 1e-6 relative; every other part, and every
 //     part of a county without keyframes, equals Linear at every t sampled.
+// (g) The neighbour view: for every layout and both groups, countyNeighbours' kept, map-only and
+//     hex-only sets are symmetric, kept and map-only split each county's map neighbours, and their
+//     totals halved equal pairs_kept, pairs_lost and false_pairs of evaluate_layouts.py in
+//     evidence/county_morph/{mainland,fullmap}/layout_metrics.csv.
 // Prints PASS per check and per group, and exits 1 on the first failure.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -95,7 +99,7 @@ vm.runInContext(`(function () {
 const DATA = window.COUNTY_MORPH_DATA, FORSCH = window.COUNTY_FORSCH_DATA;
 ${block}
 globalThis.geometry = {
-  DATA, FORSCH, prepareCounties, groupIds, signedArea,
+  DATA, FORSCH, prepareCounties, groupIds, signedArea, countyNeighbours,
   get forschReady() { return forschReady; },
   sample(part, tt) {
     const m = sampleLinearPart(part, tt);
@@ -254,4 +258,44 @@ for (const group of ["mainland", "all"]) {
 console.log(`PASS (f) ${DATA.layouts.length} layouts x 2 groups: ${fChecked} county views with keyframes equal Linear at t = 0 and 1, ` +
   `finite at t = ${F_TIMES.join(", ")}, area within ${AREA_TOL} of Linear (worst ${fWorstArea.toExponential(1)}); ` +
   `${fFallback} county views without keyframes equal Linear at every t sampled`);
+
+// ---------------------------------------------------------------- (g) neighbour view
+function readMetrics(dir) {
+  const lines = read(`evidence/county_morph/${dir}/layout_metrics.csv`).trim().split(/\r?\n/);
+  const head = lines[0].split(",");
+  const col = (name) => head.indexOf(name);
+  const out = new Map();
+  for (const line of lines.slice(1)) {
+    const v = line.split(",");
+    out.set(v[col("layout")], { kept: Number(v[col("pairs_kept")]), lost: Number(v[col("pairs_lost")]), fresh: Number(v[col("false_pairs")]) });
+  }
+  return out;
+}
+const METRICS_DIR = { mainland: "mainland", all: "fullmap" };
+for (const group of ["mainland", "all"]) {
+  const metrics = readMetrics(METRICS_DIR[group]);
+  const ids = G.groupIds(DATA, group);
+  const inView = new Set(ids);
+  const parts = [];
+  for (const layout of DATA.layouts) {
+    const nb = G.countyNeighbours(DATA, layout, ids);
+    assert.equal(nb.size, ids.length, `${group} ${layout.id}: one entry per county`);
+    let kept = 0, lost = 0, fresh = 0;
+    for (const id of ids) {
+      const n = nb.get(id);
+      for (const [kind, set] of Object.entries(n)) {
+        for (const other of set) assert.ok(nb.get(other)[kind].has(id), `${group} ${layout.id}: ${kind} ${id}-${other} is not symmetric`);
+      }
+      const mapN = regionById.get(id).neighbors.filter((x) => inView.has(x));
+      assert.equal(n.kept.size + n.lost.size, mapN.length, `${group} ${layout.id} ${id}: kept + map only is not the map neighbours`);
+      assert.ok(n.kept.size + n.fresh.size <= 6, `${group} ${layout.id} ${id}: more than 6 touching cells`);
+      kept += n.kept.size; lost += n.lost.size; fresh += n.fresh.size;
+    }
+    const want = metrics.get(layout.id);
+    assert.ok(want, `${layout.id} missing from evidence/county_morph/${METRICS_DIR[group]}/layout_metrics.csv`);
+    assert.deepEqual({ kept: kept / 2, lost: lost / 2, fresh: fresh / 2 }, want, `${group} ${layout.id}: totals differ from layout_metrics.csv`);
+    parts.push(`${layout.id} ${want.kept}/${want.lost}/${want.fresh}`);
+  }
+  console.log(`PASS (g) ${group}: neighbour sets symmetric and totals (kept/map only/hex only pairs) equal layout_metrics.csv: ${parts.join(", ")}`);
+}
 console.log("all county morph tests passed");
